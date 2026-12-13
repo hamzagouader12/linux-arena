@@ -118,6 +118,41 @@
     .code-block-wrap pre {
       font-size: var(--code-size) !important;
     }
+    /* ===== Makeover layer ===== */
+    :root {
+      --radius: 10px;
+      --max-w: 80rem;
+      --ui-font: 'Inter', system-ui, -apple-system, sans-serif;
+      --accent-soft: color-mix(in srgb, var(--accent-color) 16%, transparent);
+    }
+    body { font-family: var(--ui-font) !important; background-image: var(--bg-image, none); background-attachment: fixed; }
+    body.bg-glow {
+      --bg-image:
+        radial-gradient(900px 500px at 12% -8%, color-mix(in srgb, var(--accent-color) 20%, transparent), transparent 60%),
+        radial-gradient(700px 420px at 100% 0%, color-mix(in srgb, var(--accent-color) 10%, transparent), transparent 60%);
+    }
+    body.bg-grid {
+      --bg-image:
+        linear-gradient(var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+    header { backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); background-color: color-mix(in srgb, var(--bg-surface) 80%, transparent) !important; }
+    main, header > div, #configWarningBanner > div { max-width: var(--max-w) !important; }
+    .rounded-md, .rounded-lg { border-radius: calc(var(--radius) - 2px) !important; }
+    .glass, .forum-list { border-radius: var(--radius) !important; box-shadow: 0 1px 0 rgba(255,255,255,.03), 0 10px 28px -14px rgba(0,0,0,.5); }
+    .forum-row { position: relative; transition: background-color .15s ease, padding-left .15s ease; }
+    .forum-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent-color); opacity: 0; transition: opacity .15s ease; }
+    .forum-row:hover::before { opacity: 1; }
+    .bg-\[\#238636\] { background-color: var(--accent-color) !important; color: #0b0f14 !important; border-color: transparent !important; box-shadow: 0 6px 18px -8px var(--accent-color) !important; }
+    .bg-\[\#238636\]:hover { filter: brightness(1.12); }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent-color) !important; box-shadow: 0 0 0 3px var(--accent-soft) !important; outline: none; }
+    h1 { letter-spacing: -0.02em; }
+    ::selection { background: var(--accent-soft); }
+    * { scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
+    @keyframes la-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .forum-row, #detailThreadCard { animation: la-in .28s ease both; }
+
     body.reduce-motion * {
       transition: none !important;
       animation: none !important;
@@ -660,6 +695,45 @@
 
       <!-- TAB 1: Appearance -->
       <div id="settingsTab-appearance" class="settings-panel space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#21262d]">
+          <div>
+            <label for="prefAccentCustom" class="block text-xs font-medium text-[#8b949e] mb-1.5">Custom Accent</label>
+            <input id="prefAccentCustom" type="color" value="#58a6ff" class="w-full h-9 rounded-md bg-[#0d1117] border border-[#30363d] p-1 cursor-pointer" />
+          </div>
+          <div>
+            <label for="prefBgStyle" class="block text-xs font-medium text-[#8b949e] mb-1.5">Background</label>
+            <select id="prefBgStyle" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none">
+              <option value="glow">Accent Glow</option>
+              <option value="grid">Blueprint Grid</option>
+              <option value="flat">Flat</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefRadius" class="block text-xs font-medium text-[#8b949e] mb-1.5">Corner Style</label>
+            <select id="prefRadius" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none">
+              <option value="2px">Sharp</option>
+              <option value="10px">Rounded</option>
+              <option value="18px">Soft</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefWidth" class="block text-xs font-medium text-[#8b949e] mb-1.5">Content Width</label>
+            <select id="prefWidth" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none">
+              <option value="64rem">Narrow</option>
+              <option value="80rem">Normal</option>
+              <option value="96rem">Wide</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="prefUiFont" class="block text-xs font-medium text-[#8b949e] mb-1.5">Interface Font</label>
+            <select id="prefUiFont" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none">
+              <option value="'Inter', system-ui, -apple-system, sans-serif">Inter (Default)</option>
+              <option value="'JetBrains Mono', ui-monospace, monospace">JetBrains Mono (Terminal)</option>
+              <option value="system-ui, -apple-system, sans-serif">System UI</option>
+              <option value="Georgia, 'Times New Roman', serif">Serif</option>
+            </select>
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="prefTheme" class="block text-xs font-medium text-[#8b949e] mb-1.5">Color Theme</label>
@@ -670,6 +744,12 @@
               <option value="gruvbox">Gruvbox Dark</option>
               <option value="dracula">Dracula</option>
               <option value="light">Clean Light</option>
+              <option value="tokyo">Tokyo Night</option>
+              <option value="mocha">Catppuccin Mocha</option>
+              <option value="rosepine">Rosé Pine</option>
+              <option value="solarized">Solarized Dark</option>
+              <option value="midnight">Midnight Blue</option>
+              <option value="paper">Paper (Warm Light)</option>
             </select>
           </div>
           <div>
@@ -680,6 +760,10 @@
               <option value="#d29922">Amber Gold (#d29922)</option>
               <option value="#bc8cff">Gentoo Purple (#bc8cff)</option>
               <option value="#f778ba">Rose (#f778ba)</option>
+              <option value="#39d0d8">Cyan (#39d0d8)</option>
+              <option value="#ff8c42">Orange (#ff8c42)</option>
+              <option value="#ff6b6b">Coral (#ff6b6b)</option>
+              <option value="#2dd4bf">Mint (#2dd4bf)</option>
             </select>
           </div>
           <div>
@@ -2852,6 +2936,10 @@ service cloud.firestore {
       reduceMotion: false,
       defaultSort: 'newest',
       timestampMode: 'relative',
+      radius: '10px',
+      width: '80rem',
+      uiFont: "'Inter', system-ui, -apple-system, sans-serif",
+      bgStyle: 'glow',
       showExcerpts: true,
       showThumbs: true,
       showAvatars: true
@@ -2863,7 +2951,13 @@ service cloud.firestore {
       nord:    { canvas: '#242933', surface: '#2e3440', hover: '#3b4252', border: '#434c5e', subtle: '#3b4252', text: '#eceff4', muted: '#d8dee9' },
       gruvbox: { canvas: '#1d2021', surface: '#282828', hover: '#32302f', border: '#3c3836', subtle: '#3c3836', text: '#ebdbb2', muted: '#a89984' },
       dracula: { canvas: '#1e1f29', surface: '#282a36', hover: '#343746', border: '#44475a', subtle: '#343746', text: '#f8f8f2', muted: '#bd93f9' },
-      light:   { canvas: '#f6f8fa', surface: '#ffffff', hover: '#f3f4f6', border: '#d0d7de', subtle: '#e5e7eb', text: '#1f2328', muted: '#656d76' }
+      light:   { canvas: '#f6f8fa', surface: '#ffffff', hover: '#f3f4f6', border: '#d0d7de', subtle: '#e5e7eb', text: '#1f2328', muted: '#656d76' },
+      tokyo:     { canvas: '#16161e', surface: '#1a1b26', hover: '#24283b', border: '#3b4261', subtle: '#292e42', text: '#c0caf5', muted: '#7982a9' },
+      mocha:     { canvas: '#11111b', surface: '#1e1e2e', hover: '#313244', border: '#45475a', subtle: '#313244', text: '#cdd6f4', muted: '#a6adc8' },
+      rosepine:  { canvas: '#191724', surface: '#1f1d2e', hover: '#26233a', border: '#403d52', subtle: '#26233a', text: '#e0def4', muted: '#908caa' },
+      solarized: { canvas: '#002b36', surface: '#073642', hover: '#0d4250', border: '#586e75', subtle: '#0d4250', text: '#eee8d5', muted: '#93a1a1' },
+      midnight:  { canvas: '#0a0f1e', surface: '#111a30', hover: '#1a2442', border: '#27345a', subtle: '#18213c', text: '#e8ecff', muted: '#8a96c0' },
+      paper:     { canvas: '#f4efe6', surface: '#fffaf0', hover: '#efe7d8', border: '#d9cdb6', subtle: '#e8dfcc', text: '#2b2a26', muted: '#7a705e' }
     };
 
     let userPrefs = { ...DEFAULT_PREFS };
@@ -2892,6 +2986,18 @@ service cloud.firestore {
       root.setProperty('--accent-color', userPrefs.accent);
       root.setProperty('--font-scale', userPrefs.fontScale);
       root.setProperty('--code-size', userPrefs.codeSize);
+      root.setProperty('--radius', userPrefs.radius);
+      root.setProperty('--max-w', userPrefs.width);
+      root.setProperty('--ui-font', userPrefs.uiFont);
+      document.body.classList.remove('bg-glow', 'bg-grid');
+      if (userPrefs.bgStyle && userPrefs.bgStyle !== 'flat') document.body.classList.add('bg-' + userPrefs.bgStyle);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', t.canvas);
+      [['prefRadius', 'radius'], ['prefWidth', 'width'], ['prefUiFont', 'uiFont'], ['prefBgStyle', 'bgStyle']].forEach(([id, k]) => {
+        const n = document.getElementById(id); if (n) n.value = userPrefs[k];
+      });
+      const accPick = document.getElementById('prefAccentCustom');
+      if (accPick && /^#[0-9a-f]{6}$/i.test(userPrefs.accent)) accPick.value = userPrefs.accent;
       const pyMap = { compact: '0.5rem', comfortable: '0.875rem', spacious: '1.25rem' };
       root.setProperty('--row-py', pyMap[userPrefs.density] || '0.875rem');
 
@@ -2973,6 +3079,12 @@ service cloud.firestore {
     };
 
     bindPrefSelect('prefTheme', 'theme');
+    bindPrefSelect('prefRadius', 'radius');
+    bindPrefSelect('prefWidth', 'width');
+    bindPrefSelect('prefUiFont', 'uiFont');
+    bindPrefSelect('prefBgStyle', 'bgStyle');
+    const accentPicker = document.getElementById('prefAccentCustom');
+    if (accentPicker) accentPicker.addEventListener('input', (e) => { userPrefs.accent = e.target.value; saveAndApplyPrefs(); });
     bindPrefSelect('prefAccent', 'accent');
     bindPrefSelect('prefDensity', 'density');
     bindPrefSelect('prefFontScale', 'fontScale');
