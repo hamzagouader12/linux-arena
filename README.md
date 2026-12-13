@@ -4,7 +4,7 @@ A self-contained single-file Linux community forum powered by Firebase Modular S
 
 ## Features
 
-- 🔐 **Auth** — Google sign-in, email/password registration with 2-step profile setup, **phone sign-in (SMS verification code)**, password visibility toggles, friendly error messages, popup-blocked redirect fallback
+- 🔐 **Auth** — Google sign-in, email/password registration with 2-step profile setup, password visibility toggles, friendly error messages, popup-blocked redirect fallback
 - 🧵 **Threads / Replies / Nested Comments** — real-time via Firestore `onSnapshot`, offline persistence with multi-tab support
 - ▲ **Upvotes** on threads and replies (persisted, one per user)
 - 👁 **View counts** (once per browser session per thread)
@@ -25,28 +25,10 @@ Only the **6 Firebase Web App config values** from **Firebase Console → Projec
 
 ## 2. Enable Firebase Services
 
-1. **Authentication** — *Build → Authentication → Sign-in method*: enable **Google**, **Email/Password**, and **Phone**. Add your hosting domain under *Settings → Authorized domains*.
+1. **Authentication** — *Build → Authentication → Sign-in method*: enable **Google** and **Email/Password**. Add your hosting domain under *Settings → Authorized domains*.
 2. **Cloud Firestore** — create the database and publish `firestore.rules`.
 
 The same Firestore rules are viewable/copyable in-app: **Settings → Firebase & Storage**.
-
-### Phone sign-in: `localhost` is rejected by Firebase
-
-Firebase no longer accepts the `localhost` origin for phone authentication. If phone
-sign-in fails with **`auth/invalid-app-credential`** (or the app says the provider is
-"off" even though Phone is enabled in the console), it is almost always an
-**origin/authorized-domain problem**, not a provider problem:
-
-1. Open the site via **`http://127.0.0.1:8888`** — never `http://localhost:8888`.
-2. In **Firebase Console → Authentication → Settings → Authorized domains**, add
-   **`127.0.0.1`** (no port). The console may warn *"not a valid host name"* — click
-   **Add** anyway.
-3. For the deployed site, add its exact domain (e.g. `yousrasamet05.gitlab.io`) the same way.
-4. Real SMS numbers require the Firebase **Blaze (pay-as-you-go) plan**; test phone
-   numbers configured under *Sign-in method → Phone* work without billing.
-
-The app detects this situation and shows a one-click **"Switch to http://127.0.0.1 now"**
-button inside the Phone tab.
 
 ## Image Storage (server.py)
 

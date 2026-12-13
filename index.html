@@ -519,11 +519,10 @@
         </button>
       </div>
 
-      <!-- Tabs: Log In | Register | Phone -->
-      <div id="authTabsWrap" class="grid grid-cols-3 gap-1.5 p-1 rounded-md bg-slate-900/90 border border-slate-800">
+      <!-- Tabs: Log In | Register -->
+      <div id="authTabsWrap" class="grid grid-cols-2 gap-1.5 p-1 rounded-md bg-slate-900/90 border border-slate-800">
         <button id="authTabLoginBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">Log In</button>
         <button id="authTabRegisterBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Register</button>
-        <button id="authTabPhoneBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Phone</button>
       </div>
 
       <!-- Login Form -->
@@ -571,34 +570,7 @@
         <button id="emailRegisterSubmitBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition">Continue &rarr;</button>
       </form>
 
-      <!-- Phone Sign-In: number → SMS code -->
-      <form id="phoneAuthForm" class="hidden space-y-3">
-        <div id="phoneStep1" class="space-y-3">
-          <div>
-            <label for="phoneInput" class="block text-xs font-medium text-slate-300 mb-1">Phone number (international format)</label>
-            <input id="phoneInput" type="tel" placeholder="+15551234567" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <button id="sendCodeBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition disabled:opacity-50 disabled:cursor-not-allowed">Send Verification Code</button>
-          <p class="text-[11px] text-slate-500">Complete the security check below, then send the code.</p>
-          <div id="phoneRecaptchaContainer" class="flex justify-center min-h-[78px] items-start"></div>
-          <div id="phoneDomainFix" class="hidden p-2.5 rounded-md bg-amber-500/10 border border-amber-500/40 space-y-1.5">
-            <p class="text-[11px] leading-snug text-amber-200"><strong class="font-semibold">Phone sign-in is blocked on this origin:</strong> Firebase no longer accepts <code class="font-mono">localhost</code> for phone auth. Open the site via <code class="font-mono">http://127.0.0.1:8888</code> (or your live domain) and add it under Firebase Console &rarr; Authentication &rarr; Settings &rarr; <em>Authorized domains</em>. The console may warn that <code class="font-mono">127.0.0.1</code> is not a valid host &mdash; click <strong>Add</strong> anyway.</p>
-            <button id="switchToLocalIpBtn" type="button" class="w-full py-1.5 rounded-md text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition">Switch to http://127.0.0.1 now</button>
-          </div>
-        </div>
-        <div id="phoneStep2" class="hidden space-y-3">
-          <p class="text-xs text-slate-400">Enter the 6-digit code sent via SMS to <span id="phoneSentTo" class="font-mono text-slate-200"></span>.</p>
-          <div>
-            <label for="phoneCodeInput" class="block text-xs font-medium text-slate-300 mb-1">Verification code</label>
-            <input id="phoneCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm font-mono tracking-[0.4em] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <button id="verifyCodeBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition disabled:opacity-50 disabled:cursor-not-allowed">Verify &amp; Sign In</button>
-          <div class="flex items-center justify-between text-xs">
-            <button id="backToPhoneBtn" type="button" class="text-slate-400 hover:text-slate-200 transition">&larr; Change number</button>
-            <span id="phoneResendStatus" class="text-slate-500 font-mono"></span>
-          </div>
-        </div>
-      </form>
+
 
       <!-- Register Step 2: Username + Profile Picture -->
       <form id="profileSetupForm" class="hidden space-y-3">
@@ -810,10 +782,6 @@
           <h3 class="font-semibold text-[#3fb950]">Connected Project: linuxarena123</h3>
           <p class="text-xs text-[#8b949e]">Authentication and Cloud Firestore run on Firebase. Thread images are stored in a local <strong class="text-[#e6edf3]">SQLite image server</strong> (<code class="font-mono text-[#79c0ff]">server.py</code> → <code class="font-mono text-[#79c0ff]">images.db</code>) with client-side compression (≤ 2 MB).</p>
         </div>
-        <div class="p-3.5 rounded-md bg-[#0d1117] border border-[#30363d] space-y-1">
-          <h3 class="text-xs font-semibold text-[#f778ba] uppercase tracking-wider">Phone Sign-In Requirements</h3>
-          <p class="text-xs text-[#8b949e]">1. <strong class="text-[#e6edf3]">Phone</strong> enabled in Firebase Console → Authentication → Sign-in method. 2. This exact origin in <strong class="text-[#e6edf3]">Authentication → Settings → Authorized domains</strong> — Firebase no longer accepts <code class="font-mono text-[#79c0ff]">localhost</code>: open the site via <code class="font-mono text-[#79c0ff]">http://127.0.0.1:8888</code> and authorize <code class="font-mono text-[#79c0ff]">127.0.0.1</code> (the console may warn “invalid host” — click Add anyway). 3. Billing enabled for real SMS numbers (test numbers work without it).</p>
-        </div>
         <div class="p-3.5 rounded-md bg-[#0d1117] border border-[#30363d] space-y-2">
           <h3 class="text-xs font-semibold text-[#f778ba] uppercase tracking-wider">Image Server URL (server.py)</h3>
           <p class="text-xs text-[#8b949e]">Local dev uses <code class="font-mono text-[#79c0ff]">http://localhost:8888</code> automatically. For the live site, expose the server over a <strong class="text-[#e6edf3]">permanent</strong> HTTPS address (Cloudflare named tunnel or an ngrok static domain — see README) and paste the URL here — no redeploy needed.</p>
@@ -896,7 +864,7 @@ service cloud.firestore {
 
     // Firebase Modular SDK v11+ references (loaded via ES module imports from gstatic when configured)
     let initializeApp;
-    let getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signInWithPhoneNumber, RecaptchaVerifier;
+    let getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile;
     let getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager;
 
     async function loadFirebaseSdk() {
@@ -906,7 +874,7 @@ service cloud.firestore {
         import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js')
       ]);
       ({ initializeApp } = appMod);
-      ({ getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signInWithPhoneNumber, RecaptchaVerifier } = authMod);
+      ({ getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } = authMod);
       ({ getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } = fsMod);
     }
 
@@ -1151,19 +1119,7 @@ service cloud.firestore {
       authTabsWrap: document.getElementById('authTabsWrap'),
       authTabLoginBtn: document.getElementById('authTabLoginBtn'),
       authTabRegisterBtn: document.getElementById('authTabRegisterBtn'),
-      authTabPhoneBtn: document.getElementById('authTabPhoneBtn'),
-      phoneAuthForm: document.getElementById('phoneAuthForm'),
-      phoneStep1: document.getElementById('phoneStep1'),
-      phoneStep2: document.getElementById('phoneStep2'),
-      phoneInput: document.getElementById('phoneInput'),
-      sendCodeBtn: document.getElementById('sendCodeBtn'),
-      phoneCodeInput: document.getElementById('phoneCodeInput'),
-      verifyCodeBtn: document.getElementById('verifyCodeBtn'),
-      backToPhoneBtn: document.getElementById('backToPhoneBtn'),
-      phoneResendStatus: document.getElementById('phoneResendStatus'),
-      phoneSentTo: document.getElementById('phoneSentTo'),
-      phoneDomainFix: document.getElementById('phoneDomainFix'),
-      switchToLocalIpBtn: document.getElementById('switchToLocalIpBtn'),
+
       emailLoginForm: document.getElementById('emailLoginForm'),
       loginEmailInput: document.getElementById('loginEmailInput'),
       loginPasswordInput: document.getElementById('loginPasswordInput'),
@@ -1291,17 +1247,6 @@ service cloud.firestore {
 
     function friendlyAuthError(err) {
       const code = (err && err.code) || '';
-      // Phone auth: since 2024 Firebase rejects the "localhost" origin for phone
-      // sign-in and returns INVALID_APP_CREDENTIAL / APP_NOT_AUTHORIZED instead of
-      // a domain error — which makes it look like the Phone provider is disabled
-      // even when it is ON in the console. Surface the real fix instead.
-      if (code === 'auth/invalid-app-credential' || code === 'auth/missing-app-credential' || code === 'auth/app-not-authorized') {
-        const host = (typeof location !== 'undefined' && location.hostname) || '';
-        if (host === 'localhost' || host === '0.0.0.0' || host === '127.0.0.1') {
-          return 'Firebase rejects phone sign-in from "' + (host || 'localhost') + '". Open the site via http://127.0.0.1:8888 and add "127.0.0.1" in Firebase Console → Authentication → Settings → Authorized domains (click Add even if the console warns it is invalid).';
-        }
-        return 'Phone app verification failed. Add "' + host + '" to Firebase Console → Authentication → Settings → Authorized domains. The Phone provider itself is enabled.';
-      }
       const map = {
         'auth/invalid-credential': 'Incorrect email or password.',
         'auth/wrong-password': 'Incorrect email or password.',
@@ -1314,16 +1259,7 @@ service cloud.firestore {
         'auth/unauthorized-domain': 'This domain is not authorized in Firebase Authentication settings.',
         'auth/operation-not-allowed': 'This sign-in provider is not enabled in Firebase Authentication.',
         'auth/network-request-failed': 'Network error. Check your connection and try again.',
-        'auth/invalid-email': 'That email address looks invalid.',
-        'auth/invalid-phone-number': 'Enter a valid phone number in international format (e.g. +15551234567).',
-        'auth/missing-phone-number': 'Enter your phone number first.',
-        'auth/invalid-verification-code': 'That code is incorrect. Check the SMS and try again.',
-        'auth/code-expired': 'That code expired. Request a new one.',
-        'auth/missing-verification-code': 'Enter the 6-digit code from the SMS.',
-        'auth/quota-exceeded': 'SMS quota exceeded. Try again later.',
-        'auth/captcha-check-failed': 'reCAPTCHA verification failed — please try again.',
-        'auth/sms-quota-exceeded': 'SMS quota exceeded. Try again tomorrow.',
-        'auth/billing-not-enabled': 'Phone sign-in requires billing to be enabled on the Firebase project.'
+        'auth/invalid-email': 'That email address looks invalid.'
       };
       return map[code] || (err && err.message) || 'Something went wrong. Please try again.';
     }
@@ -1678,13 +1614,6 @@ service cloud.firestore {
 
     let pendingPfpFile = null;
 
-    // Phone sign-in state
-    let phoneConfirmation = null;
-    let recaptchaVerifier = null;
-    let recaptchaSolved = false;
-    let resendTimerId = null;
-    let resendSeconds = 0;
-
     function openAuthModal(tab = 'login') {
       if (!isConfigured) {
         el.setupModal.classList.remove('hidden');
@@ -1699,7 +1628,6 @@ service cloud.firestore {
       // The modal must be visible BEFORE switchAuthTab() renders the reCAPTCHA —
       // the widget cannot render correctly into a display:none container.
       el.authPromptModal.classList.remove('hidden');
-      resetPhoneFlow();
       switchAuthTab(tab);
     }
 
@@ -1708,23 +1636,12 @@ service cloud.firestore {
       const idleCls = 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
       el.authTabLoginBtn.className = tab === 'login' ? activeCls : idleCls;
       el.authTabRegisterBtn.className = tab === 'register' ? activeCls : idleCls;
-      el.authTabPhoneBtn.className = tab === 'phone' ? activeCls : idleCls;
       el.emailLoginForm.classList.toggle('hidden', tab !== 'login');
       el.emailRegisterForm.classList.toggle('hidden', tab !== 'register');
-      const wasPhone = tab !== 'phone'; // will be true if we're leaving phone
-      el.phoneAuthForm.classList.toggle('hidden', tab !== 'phone');
-      if (tab !== 'phone') stopRecaptchaPoller();
-      if (tab === 'phone') {
-        el.phoneStep1.classList.remove('hidden');
-        el.phoneStep2.classList.add('hidden');
-        if (auth) { try { ensureRecaptcha(); startRecaptchaPoller(); } catch (err) { console.error('[PhoneAuth] reCAPTCHA init error:', err); } }
-        setTimeout(() => el.phoneInput.focus(), 60);
-      }
     }
 
     el.authTabLoginBtn.addEventListener('click', () => switchAuthTab('login'));
     el.authTabRegisterBtn.addEventListener('click', () => switchAuthTab('register'));
-    el.authTabPhoneBtn.addEventListener('click', () => switchAuthTab('phone'));
 
     el.emailLoginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1771,223 +1688,6 @@ service cloud.firestore {
       }
     });
 
-    // ---------------------------------------------------------------------
-    // Phone Sign-In (SMS verification code)
-    // ---------------------------------------------------------------------
-    function ensureRecaptcha() {
-      if (!recaptchaVerifier) {
-        recaptchaSolved = false;
-        recaptchaVerifier = new RecaptchaVerifier(auth, 'phoneRecaptchaContainer', {
-          size: 'normal',
-          callback: (token) => { recaptchaSolved = true; console.log('[PhoneAuth] recaptcha callback fired, token length:', token?.length); },
-          'expired-callback': () => { recaptchaSolved = false; console.log('[PhoneAuth] recaptcha callback fired - expired'); }
-        });
-        // The constructor does NOT auto-render — render() must be called explicitly
-        recaptchaVerifier.render().catch((err) => {
-          console.error('[PhoneAuth] reCAPTCHA render failed:', err);
-        });
-      }
-      return recaptchaVerifier;
-    }
-
-    // Start a background poller that checks widget state every 3s
-    // This catches cases where the callback doesn't fire but the user did solve it
-    function startRecaptchaPoller() {
-      if (window.__recaptchaPoller) return;
-      window.__recaptchaPoller = setInterval(() => {
-        if (recaptchaVerifier && typeof recaptchaVerifier.getWidgetId === 'function') {
-          const widgetId = recaptchaVerifier.getWidgetId();
-          if (typeof window.grecaptcha !== 'undefined' && widgetId >= 0) {
-            try {
-              const response = window.grecaptcha.getResponse(widgetId);
-              const solved = response.length > 0;
-              if (solved && !recaptchaSolved) {
-                recaptchaSolved = true;
-                console.log('[PhoneAuth] Poller detected solved captcha');
-              } else if (!solved && recaptchaSolved) {
-                recaptchaSolved = false;
-              }
-            } catch (_) {}
-          }
-        }
-      }, 3000);
-    }
-
-    function stopRecaptchaPoller() {
-      if (window.__recaptchaPoller) {
-        clearInterval(window.__recaptchaPoller);
-        window.__recaptchaPoller = null;
-      }
-    }
-
-    function disposeRecaptcha() {
-      try { recaptchaVerifier?.clear(); } catch (_) {}
-      recaptchaVerifier = null;
-      recaptchaSolved = false;
-    }
-
-    function withTimeout(promise, ms, label) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out — please retry.`)), ms))
-      ]);
-    }
-
-    function startResendCountdown(seconds = 60) {
-      clearInterval(resendTimerId);
-      resendSeconds = seconds;
-      el.sendCodeBtn.disabled = true;
-      const tick = () => {
-        el.phoneResendStatus.textContent = resendSeconds > 0 ? `Resend available in ${resendSeconds}s` : '';
-        if (resendSeconds <= 0) {
-          clearInterval(resendTimerId);
-          el.sendCodeBtn.disabled = false;
-          el.sendCodeBtn.textContent = 'Resend Code';
-        }
-        resendSeconds -= 1;
-      };
-      tick();
-      resendTimerId = setInterval(tick, 1000);
-    }
-
-    function resetPhoneFlow() {
-      clearInterval(resendTimerId);
-      resendTimerId = null;
-      phoneConfirmation = null;
-      disposeRecaptcha();
-      stopRecaptchaPoller();
-      el.phoneStep1.classList.remove('hidden');
-      el.phoneStep2.classList.add('hidden');
-      el.phoneInput.value = '';
-      el.phoneCodeInput.value = '';
-      el.sendCodeBtn.disabled = false;
-      el.sendCodeBtn.textContent = 'Send Verification Code';
-      el.phoneResendStatus.textContent = '';
-      el.phoneDomainFix?.classList.add('hidden');
-    }
-
-    el.phoneAuthForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      // Step 2 visible → verify the code
-      if (!el.phoneStep2.classList.contains('hidden')) {
-        const code = el.phoneCodeInput.value.trim();
-        if (!/^\d{6}$/.test(code)) {
-          showToast('Enter the 6-digit code from the SMS.', 'error');
-          return;
-        }
-        if (!phoneConfirmation) {
-          showToast('Session expired — request a new code.', 'error');
-          resetPhoneFlow();
-          return;
-        }
-        el.verifyCodeBtn.disabled = true;
-        try {
-          await withTimeout(phoneConfirmation.confirm(code), 20000, 'Verifying the code');
-          phoneConfirmation = null;
-          el.authPromptModal.classList.add('hidden');
-          showToast('Signed in with phone!', 'success');
-          maybeShowProfileSetup();
-        } catch (err) {
-          console.error(err);
-          showToast(friendlyAuthError(err), 'error');
-        } finally {
-          el.verifyCodeBtn.disabled = false;
-        }
-        return;
-      }
-
-      // Step 1 → send the code
-      const raw = el.phoneInput.value.trim().replace(/[\s()\-.]/g, '');
-      const phone = raw.startsWith('+') ? raw : `+${raw}`;
-      if (!/^\+\d{8,15}$/.test(phone)) {
-        showToast('Enter the number in international format, e.g. +15551234567.', 'error');
-        return;
-      }
-      // Force re-render check
-      if (recaptchaVerifier) {
-        await recaptchaVerifier.render().catch(() => {});
-      }
-      console.log('[PhoneAuth] recaptchaSolved =', recaptchaSolved);
-      // Fallback: check the widget's internal state directly
-      let widgetSolved = false;
-      if (recaptchaVerifier && typeof recaptchaVerifier.getWidgetId === 'function') {
-        const widgetId = recaptchaVerifier.getWidgetId();
-        if (typeof window.grecaptcha !== 'undefined' && widgetId >= 0) {
-          try { widgetSolved = window.grecaptcha.getResponse(widgetId).length > 0; } catch (_) {}
-        }
-      }
-      console.log('[PhoneAuth] widgetSolved =', widgetSolved);
-      if (!recaptchaSolved && !widgetSolved) {
-        try { ensureRecaptcha(); } catch (_) {}
-        showToast('Tick the “I’m not a robot” check first.', 'error');
-        return;
-      }
-      // If widget says solved but callback didn't fire, sync it
-      if (!recaptchaSolved && widgetSolved) recaptchaSolved = true;
-      el.sendCodeBtn.disabled = true;
-      el.sendCodeBtn.textContent = 'Sending...';
-      try {
-        const verifier = ensureRecaptcha();
-        await verifier.render().catch(() => {});
-        phoneConfirmation = await withTimeout(signInWithPhoneNumber(auth, phone, verifier), 30000, 'Sending the code');
-      } catch (err) {
-        console.error('[PhoneAuth] signInWithPhoneNumber failed:', err);
-        const domainErr = ['auth/invalid-app-credential', 'auth/missing-app-credential', 'auth/app-not-authorized', 'auth/unauthorized-domain'].includes(err?.code);
-        let msg;
-        if (err?.code === 'auth/unauthorized-domain') {
-          msg = `Phone auth blocked: add ${location.hostname} to Firebase Console → Authentication → Settings → Authorized domains`;
-        } else if (err?.code === 'auth/argument-error') {
-          msg = 'reCAPTCHA config missing — in Firebase Console → Authentication → Sign-in method → Phone, click Configure and save';
-        } else if (err?.code === 'auth/operation-not-allowed') {
-          msg = 'Phone provider not fully enabled — in Firebase Console → Authentication → Sign-in method → Phone, toggle OFF then ON, then click Save. Wait 1 min.';
-        } else {
-          msg = friendlyAuthError(err);
-        }
-        showToast(msg, 'error');
-        if (domainErr) el.phoneDomainFix.classList.remove('hidden');
-        // reCAPTCHA tokens are single-use: a failed attempt burns the token, so the
-        // widget must be cleared and re-created or every retry fails the same way.
-        disposeRecaptcha();
-        try { ensureRecaptcha(); startRecaptchaPoller(); } catch (_) {}
-        el.sendCodeBtn.disabled = false;
-        el.sendCodeBtn.textContent = 'Send Verification Code';
-        return;
-      }
-      el.phoneSentTo.textContent = phone;
-      el.phoneStep1.classList.add('hidden');
-      el.phoneStep2.classList.remove('hidden');
-      el.phoneCodeInput.value = '';
-      setTimeout(() => el.phoneCodeInput.focus(), 60);
-      startResendCountdown(60);
-      showToast('Verification code sent!', 'success');
-    });
-
-    el.backToPhoneBtn.addEventListener('click', () => {
-      clearInterval(resendTimerId);
-      phoneConfirmation = null;
-      disposeRecaptcha();
-      stopRecaptchaPoller();
-      el.phoneStep2.classList.add('hidden');
-      el.phoneStep1.classList.remove('hidden');
-      el.sendCodeBtn.disabled = false;
-      el.sendCodeBtn.textContent = 'Send Verification Code';
-      el.phoneResendStatus.textContent = '';
-      try { ensureRecaptcha(); startRecaptchaPoller(); } catch (_) {}
-      setTimeout(() => el.phoneInput.focus(), 60);
-    });
-
-    // One-click workaround for the "localhost" rejection: reload the same page
-    // from 127.0.0.1 (which Firebase accepts once it is in Authorized domains).
-    el.switchToLocalIpBtn.addEventListener('click', () => {
-      try {
-        const url = new URL(location.href);
-        url.hostname = '127.0.0.1';
-        location.href = url.toString();
-      } catch (_) {
-        location.href = `http://127.0.0.1:${location.port || '8888'}${location.pathname}${location.hash}`;
-      }
-    });
-
     // After sign-in, force one-time profile setup for users without a username
     function maybeShowProfileSetup() {
       const user = auth.currentUser;
@@ -1995,7 +1695,6 @@ service cloud.firestore {
         el.authTabsWrap.classList.add('hidden');
         el.emailLoginForm.classList.add('hidden');
         el.emailRegisterForm.classList.add('hidden');
-        el.phoneAuthForm.classList.add('hidden');
         el.googleAuthSection.classList.add('hidden');
         el.profileSetupForm.classList.remove('hidden');
         el.authModalHeading.textContent = 'Set Up Your Profile';
@@ -2068,7 +1767,7 @@ service cloud.firestore {
         return false;
       }
       if (!currentUser) {
-        el.authPromptText.textContent = `Guests can browse all threads and replies. Sign in with Google, email, or phone to ${actionLabel}.`;
+        el.authPromptText.textContent = `Guests can browse all threads and replies. Sign in with Google or email to ${actionLabel}.`;
         el.authPromptModal.classList.remove('hidden');
         return false;
       }
