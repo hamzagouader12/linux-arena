@@ -1,0 +1,3385 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Linux Arena — a real-time community forum for Linux users: distros, kernels, ricing, audio, boot, and troubleshooting." />
+  <meta name="theme-color" content="#0d1117" />
+  <meta property="og:title" content="Linux Arena — Community Forum" />
+  <meta property="og:description" content="Real-time Linux community threads: distros, kernels, ricing, and troubleshooting." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <title>Linux Arena — Community Forum</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            arena: {
+              bg: '#090d14',
+              surface: 'rgba(17, 24, 39, 0.72)',
+              card: 'rgba(20, 29, 44, 0.78)',
+              border: 'rgba(148, 163, 184, 0.14)',
+              accent: '#10b981',
+              cyan: '#38bdf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+    }
+    .glass {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+    }
+    .glass-hover:hover {
+      background-color: #1c2128;
+      border-color: #444c56;
+    }
+    .forum-list {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .forum-row {
+      border-bottom: 1px solid #21262d;
+      transition: background-color 120ms ease;
+    }
+    .forum-row:last-child {
+      border-bottom: none;
+    }
+    .forum-row:hover {
+      background-color: #1c2128;
+    }
+    .code-block-wrap pre {
+      scrollbar-width: thin;
+      scrollbar-color: #30363d transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 3px;
+    }
+
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-hover: #1c2128;
+      --border-color: #30363d;
+      --border-subtle: #21262d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent-color: #58a6ff;
+      --font-scale: 14px;
+      --code-size: 12px;
+      --row-py: 0.875rem;
+    }
+    body {
+      background-color: var(--bg-canvas) !important;
+      color: var(--text-primary) !important;
+      font-size: var(--font-scale);
+    }
+    .glass, .forum-list, header {
+      background-color: var(--bg-surface) !important;
+      border-color: var(--border-color) !important;
+    }
+    .glass-hover:hover, .forum-row:hover {
+      background-color: var(--bg-hover) !important;
+    }
+    .forum-row {
+      border-color: var(--border-subtle) !important;
+      padding-top: var(--row-py) !important;
+      padding-bottom: var(--row-py) !important;
+    }
+    .code-block-wrap pre {
+      font-size: var(--code-size) !important;
+    }
+    body.reduce-motion * {
+      transition: none !important;
+      animation: none !important;
+    }
+    body.hide-excerpts .thread-excerpt { display: none !important; }
+    body.hide-thumbs .thread-thumb { display: none !important; }
+    body.hide-avatars .user-avatar-el { display: none !important; }
+
+    /* Code syntax highlighting tokens */
+    .tok-cmd { color: #7ee787; }
+    .tok-kw { color: #ff7b72; }
+    .tok-str { color: #a5d6ff; }
+    .tok-num { color: #79c0ff; }
+    .tok-flag { color: #d2a8ff; }
+    .tok-com { color: #8b949e; font-style: italic; }
+    .tok-var { color: #ffa657; }
+
+    /* Auto-linked URLs in post bodies */
+    a.auto-link {
+      color: #58a6ff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+    a.auto-link:hover { filter: brightness(1.25); }
+
+    /* Upvote buttons */
+    .upvote-btn.upvoted, .quick-upvote-btn.upvoted, .reply-upvote-btn.upvoted {
+      color: #58a6ff !important;
+      border-color: rgba(88, 166, 255, 0.5) !important;
+      background-color: rgba(88, 166, 255, 0.12) !important;
+    }
+
+    /* Keyboard hint chips */
+    .kbd-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-200 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 bg-[#161b22] border-b border-[#30363d]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-8 h-8 rounded-md bg-[#0d1117] border border-[#30363d] flex items-center justify-center group-hover:border-[#58a6ff] transition">
+          <svg class="w-4 h-4 text-[#3fb950]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">Linux Arena</span>
+            <span id="modeBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">Demo Mode</span>
+          </div>
+          <p class="hidden md:block text-[11px] font-mono text-[#8b949e] leading-none">linux_arena:~$ discussions</p>
+        </div>
+      </button>
+
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-md hidden sm:block">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search threads, commands, distros..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-md bg-slate-900/80 border border-slate-700/70 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/40 transition" />
+        </div>
+      </div>
+
+      <!-- Auth & Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="openSetupBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/70 transition flex items-center gap-1.5" title="Firebase Setup & Security Rules">
+          <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="hidden md:inline">Settings</span>
+        </button>
+
+        <button id="newThreadHeaderBtn" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition shadow-sm shadow-emerald-500/20 flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Thread</span>
+        </button>
+
+        <!-- Guest Sign In -->
+        <button id="signInBtn" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md bg-slate-800 hover:bg-slate-700 text-white border border-slate-600/70 transition flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 8.9 0 11 0 13.3s.6 4.4 1.6 6.3l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+          </svg>
+          <span class="hidden sm:inline">Sign in</span>
+        </button>
+
+        <!-- Logged-In User Pill -->
+        <div id="userProfileWrap" class="hidden items-center gap-2 pl-1.5 pr-2 py-1 rounded-md bg-slate-800/80 border border-slate-700/70">
+          <img id="userAvatarImg" src="" alt="Avatar" class="w-6 h-6 rounded-full object-cover border border-emerald-400/50" />
+          <span id="userNameSpan" class="hidden md:inline text-xs font-medium text-slate-200 max-w-[120px] truncate"></span>
+          <button id="signOutBtn" type="button" class="text-[11px] text-slate-400 hover:text-rose-400 px-1.5 py-0.5 rounded-md hover:bg-slate-700/60 transition" title="Sign out">
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="sm:hidden px-4 pb-3">
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="searchInputMobile" type="search" placeholder="Search threads, commands, distros..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-md bg-slate-900/80 border border-slate-700/70 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Firebase Unconfigured Warning Banner -->
+  <div id="configWarningBanner" class="hidden bg-amber-500/10 border-b border-amber-500/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-start sm:items-center gap-2.5 text-amber-200">
+        <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>
+          <strong class="font-semibold text-amber-100">Firebase not configured yet:</strong>
+          Paste your <code class="font-mono text-amber-300 bg-amber-950/60 px-1.5 py-0.5 rounded">FIREBASE_CONFIG</code> values at the top of the script to enable Google Sign-In, live Firestore threads, and image uploads. Showing sample preview data for now.
+        </span>
+      </div>
+      <button id="bannerSetupBtn" type="button" class="shrink-0 self-start sm:self-auto px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-semibold transition">
+        View Setup &amp; Rules
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-6 items-start">
+
+      <!-- Sidebar -->
+      <aside class="space-y-4 lg:sticky lg:top-22">
+        <div class="glass rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Distros &amp; Topics</h2>
+            <span id="totalThreadCount" class="text-xs font-mono text-emerald-400">0</span>
+          </div>
+          <div id="categoryPills" class="flex flex-wrap lg:flex-col gap-1.5"></div>
+        </div>
+
+        <div class="glass rounded-lg p-4 space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sort Feed</h2>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="sortNewestBtn" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#21262d] text-[#e6edf3] border border-[#30363d] transition">Newest</button>
+            <button id="sortRepliesBtn" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-800/70 text-slate-400 border border-slate-700/60 hover:text-slate-200 transition">Replies</button>
+            <button id="sortTopBtn" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-800/70 text-slate-400 border border-slate-700/60 hover:text-slate-200 transition">Top</button>
+          </div>
+          <p class="hidden lg:flex items-center gap-1.5 pt-1 text-[10px] text-slate-500">
+            <span class="kbd-hint">/</span> search
+            <span class="kbd-hint">n</span> new thread
+          </p>
+        </div>
+
+        <div class="glass rounded-lg p-4 space-y-2 hidden lg:block">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Markdown Tip</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Wrap terminal commands or config snippets in triple backticks <code class="font-mono text-emerald-300 bg-slate-900/90 px-1 py-0.5 rounded">```bash</code> for syntax-clean code blocks with one-click copy.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Feed / Thread Detail Container -->
+      <section class="min-w-0">
+        <!-- Feed View -->
+        <div id="feedView" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 id="feedHeading" class="text-xl font-bold text-white tracking-tight">All Discussions</h1>
+              <p id="feedSubheading" class="text-xs text-slate-400 mt-0.5">Real-time Linux community threads</p>
+            </div>
+            <button id="feedNewThreadBtn" type="button" class="sm:hidden px-3 py-1.5 text-xs font-semibold rounded-md bg-[#238636] text-white">
+              + New Thread
+            </button>
+          </div>
+
+          <!-- Loading State -->
+          <div id="feedLoading" class="hidden space-y-3">
+            <div class="glass rounded-lg p-5 animate-pulse space-y-3">
+              <div class="h-4 w-24 bg-slate-700/60 rounded"></div>
+              <div class="h-5 w-3/4 bg-slate-700/60 rounded"></div>
+              <div class="h-4 w-full bg-slate-800/80 rounded"></div>
+            </div>
+            <div class="glass rounded-lg p-5 animate-pulse space-y-3">
+              <div class="h-4 w-28 bg-slate-700/60 rounded"></div>
+              <div class="h-5 w-2/3 bg-slate-700/60 rounded"></div>
+              <div class="h-4 w-5/6 bg-slate-800/80 rounded"></div>
+            </div>
+          </div>
+
+          <!-- Error State -->
+          <div id="feedError" class="hidden glass rounded-lg p-6 border-rose-500/40 bg-rose-950/20 text-rose-200 text-sm"></div>
+
+          <!-- Empty State -->
+          <div id="feedEmpty" class="hidden glass rounded-lg p-10 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold text-white">No threads match your filter</h3>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto">Try clearing your search query or start a new discussion for the community.</p>
+            <button id="clearFiltersBtn" type="button" class="mx-auto px-3.5 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Clear search &amp; filters</button>
+          </div>
+
+          <!-- Thread Cards List -->
+          <div id="threadList" class="forum-list"></div>
+        </div>
+
+        <!-- Thread Detail View -->
+        <div id="detailView" class="hidden space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <button id="backToFeedBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              Back to Threads
+            </button>
+          </div>
+
+          <!-- Thread Main Card -->
+          <article id="detailThreadCard" class="glass rounded-lg p-5 sm:p-6 space-y-4"></article>
+
+          <!-- Reply Composer -->
+          <div class="glass rounded-lg p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">Post a Reply</h3>
+              <span id="replyAuthHint" class="text-xs text-slate-400"></span>
+            </div>
+            <form id="replyForm" class="space-y-3">
+              <textarea id="replyBodyInput" rows="4" placeholder="Share your fix, command output, or thoughts... Use ```bash ... ``` for code blocks." class="w-full rounded-md bg-slate-900/85 border border-slate-700/80 p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/40"></textarea>
+
+              <!-- Reply Image Attachment -->
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Attach Image</span>
+                    <input id="replyImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+                  </label>
+                  <span id="replyImageInfo" class="text-xs text-slate-400"></span>
+                  <button id="replyImageClearBtn" type="button" class="hidden text-xs text-rose-400 hover:underline">Remove</button>
+                </div>
+
+                <button id="replySubmitBtn" type="submit" class="px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition disabled:opacity-50 disabled:cursor-not-allowed">
+                  Post Reply
+                </button>
+              </div>
+
+              <!-- Reply Upload Progress -->
+              <div id="replyProgressWrap" class="hidden space-y-1">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span id="replyProgressLabel">Uploading image...</span>
+                  <span id="replyProgressPct">0%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div id="replyProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Replies List -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-300">
+                Replies (<span id="detailReplyCount">0</span>)
+              </h3>
+            </div>
+            <div id="repliesLoading" class="hidden glass rounded-lg p-5 text-xs text-slate-400">Loading replies...</div>
+            <div id="repliesEmpty" class="hidden glass rounded-lg p-6 text-center text-xs text-slate-400">No replies yet. Be the first to chime in!</div>
+            <div id="repliesList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- New / Edit Thread Modal -->
+  <div id="threadModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-lg w-full max-w-2xl p-5 sm:p-6 space-y-4 my-auto shadow-2xl border border-slate-700/80">
+      <div class="flex items-center justify-between">
+        <h2 id="threadModalTitle" class="text-lg font-bold text-white">Create New Thread</h2>
+        <button id="closeThreadModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="threadForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <div class="flex items-center justify-between mb-1">
+              <label for="threadTitleInput" class="block text-xs font-medium text-slate-300">Title</label>
+              <span id="titleCounter" class="text-[11px] font-mono text-slate-500">0/140</span>
+            </div>
+            <input id="threadTitleInput" type="text" required maxlength="140" placeholder="e.g., Hyprland fractional scaling blurry on Wayland" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="threadCategorySelect" class="block text-xs font-medium text-slate-300 mb-1">Distro / Category</label>
+            <select id="threadCategorySelect" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="threadBodyInput" class="block text-xs font-medium text-slate-300">Body</label>
+            <span class="text-[11px] text-slate-500 font-mono">Supports ```code``` blocks &amp; `inline`</span>
+          </div>
+          <textarea id="threadBodyInput" rows="7" required placeholder="Describe your setup, kernel version, logs, or question..." class="w-full rounded-md bg-slate-900/90 border border-slate-700 p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <!-- Thread Image Upload -->
+        <div id="threadImageSection" class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Attach Screenshot / Image (max 2 MB compressed)</span>
+              <input id="threadImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+            </label>
+            <button id="threadImageClearBtn" type="button" class="hidden text-xs text-rose-400 hover:underline">Remove image</button>
+          </div>
+          <div id="threadImagePreviewWrap" class="hidden flex items-center gap-3 p-2.5 rounded-md bg-slate-900/80 border border-slate-800">
+            <img id="threadImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-slate-700" />
+            <div class="text-xs text-slate-300 space-y-0.5">
+              <div id="threadImageName" class="font-medium truncate max-w-[260px]"></div>
+              <div id="threadImageSize" class="text-slate-400 font-mono text-[11px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thread Upload Progress -->
+        <div id="threadProgressWrap" class="hidden space-y-1">
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span id="threadProgressLabel">Uploading...</span>
+            <span id="threadProgressPct">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="threadProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+          <button id="cancelThreadModalBtn" type="button" class="px-4 py-2 rounded-md text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Cancel</button>
+          <button id="submitThreadBtn" type="submit" class="px-5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition disabled:opacity-50">Publish Thread</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Register / Profile Setup / Google) -->
+  <div id="authPromptModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-lg w-full max-w-md p-6 space-y-4 border border-slate-700/80 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="authModalHeading" class="text-lg font-bold text-white">Welcome to Linux Arena</h3>
+          <p id="authPromptText" class="text-xs text-slate-400 mt-0.5">Sign in or create an account to post threads, replies, and images.</p>
+        </div>
+        <button id="closeAuthPromptBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tabs: Log In | Register | Phone -->
+      <div id="authTabsWrap" class="grid grid-cols-3 gap-1.5 p-1 rounded-md bg-slate-900/90 border border-slate-800">
+        <button id="authTabLoginBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">Log In</button>
+        <button id="authTabRegisterBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Register</button>
+        <button id="authTabPhoneBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Phone</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="emailLoginForm" class="space-y-3">
+        <div>
+          <label for="loginEmailInput" class="block text-xs font-medium text-slate-300 mb-1">Email</label>
+          <input id="loginEmailInput" type="email" required placeholder="tux@linuxarena.org" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+          <div class="relative">
+            <input id="loginPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 pr-9 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <button type="button" data-pw-toggle="loginPasswordInput" class="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 rounded transition" title="Show / hide password">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button id="emailLoginSubmitBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition">Log In</button>
+      </form>
+
+      <!-- Register Step 1: Email + Password + Repeat Password -->
+      <form id="emailRegisterForm" class="hidden space-y-3">
+        <div>
+          <label for="regEmailInput" class="block text-xs font-medium text-slate-300 mb-1">Email</label>
+          <input id="regEmailInput" type="email" required placeholder="tux@linuxarena.org" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="regPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">Password (min 6 chars)</label>
+          <div class="relative">
+            <input id="regPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 pr-9 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <button type="button" data-pw-toggle="regPasswordInput" class="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 rounded transition" title="Show / hide password">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="regRepeatPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">Repeat Password</label>
+          <div class="relative">
+            <input id="regRepeatPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 pr-9 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <button type="button" data-pw-toggle="regRepeatPasswordInput" class="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 rounded transition" title="Show / hide password">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button id="emailRegisterSubmitBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition">Continue &rarr;</button>
+      </form>
+
+      <!-- Phone Sign-In: number → SMS code -->
+      <form id="phoneAuthForm" class="hidden space-y-3">
+        <div id="phoneStep1" class="space-y-3">
+          <div>
+            <label for="phoneInput" class="block text-xs font-medium text-slate-300 mb-1">Phone number (international format)</label>
+            <input id="phoneInput" type="tel" placeholder="+15551234567" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button id="sendCodeBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition disabled:opacity-50 disabled:cursor-not-allowed">Send Verification Code</button>
+          <p class="text-[11px] text-slate-500">Complete the security check below, then send the code.</p>
+          <div id="phoneRecaptchaContainer" class="flex justify-center min-h-[78px] items-start"></div>
+          <div id="phoneDomainFix" class="hidden p-2.5 rounded-md bg-amber-500/10 border border-amber-500/40 space-y-1.5">
+            <p class="text-[11px] leading-snug text-amber-200"><strong class="font-semibold">Phone sign-in is blocked on this origin:</strong> Firebase no longer accepts <code class="font-mono">localhost</code> for phone auth. Open the site via <code class="font-mono">http://127.0.0.1:8888</code> (or your live domain) and add it under Firebase Console &rarr; Authentication &rarr; Settings &rarr; <em>Authorized domains</em>. The console may warn that <code class="font-mono">127.0.0.1</code> is not a valid host &mdash; click <strong>Add</strong> anyway.</p>
+            <button id="switchToLocalIpBtn" type="button" class="w-full py-1.5 rounded-md text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition">Switch to http://127.0.0.1 now</button>
+          </div>
+        </div>
+        <div id="phoneStep2" class="hidden space-y-3">
+          <p class="text-xs text-slate-400">Enter the 6-digit code sent via SMS to <span id="phoneSentTo" class="font-mono text-slate-200"></span>.</p>
+          <div>
+            <label for="phoneCodeInput" class="block text-xs font-medium text-slate-300 mb-1">Verification code</label>
+            <input id="phoneCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm font-mono tracking-[0.4em] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button id="verifyCodeBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition disabled:opacity-50 disabled:cursor-not-allowed">Verify &amp; Sign In</button>
+          <div class="flex items-center justify-between text-xs">
+            <button id="backToPhoneBtn" type="button" class="text-slate-400 hover:text-slate-200 transition">&larr; Change number</button>
+            <span id="phoneResendStatus" class="text-slate-500 font-mono"></span>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Step 2: Username + Profile Picture -->
+      <form id="profileSetupForm" class="hidden space-y-3">
+        <div class="flex items-center gap-3 p-3 rounded-md bg-slate-900/80 border border-slate-800">
+          <img id="regPfpPreview" src="" alt="PFP preview" class="hidden w-12 h-12 rounded-full object-cover border border-emerald-400/50" />
+          <div id="regPfpPlaceholder" class="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 text-xs font-mono">PFP</div>
+          <div class="flex-1 min-w-0">
+            <label class="cursor-pointer inline-block px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Choose Avatar (optional)
+              <input id="regPfpInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+            </label>
+            <div id="regPfpInfo" class="text-[11px] text-slate-400 mt-1 truncate">PNG, JPG, WebP, or GIF</div>
+          </div>
+        </div>
+        <div>
+          <label for="regUsernameInput" class="block text-xs font-medium text-slate-300 mb-1">Username</label>
+          <input id="regUsernameInput" type="text" required maxlength="32" placeholder="e.g., ArchWizard" class="w-full rounded-md bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <button id="profileSetupSubmitBtn" type="submit" class="w-full py-2 rounded-md text-sm font-semibold bg-[#238636] hover:bg-[#2ea043] text-white border border-[rgba(240,246,252,0.1)] transition">Finish &amp; Enter Arena</button>
+      </form>
+
+      <!-- Google Divider & Button -->
+      <div id="googleAuthSection" class="space-y-3 pt-1">
+        <div class="flex items-center gap-2 text-[11px] text-slate-500">
+          <div class="flex-1 h-px bg-slate-800"></div>
+          <span>OR</span>
+          <div class="flex-1 h-px bg-slate-800"></div>
+        </div>
+        <button id="modalSignInBtn" type="button" class="w-full py-2 rounded-md text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-600/80 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 8.9 0 11 0 13.3s.6 4.4 1.6 6.3l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Confirm Delete Modal -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-lg w-full max-w-sm p-6 space-y-4 border border-rose-500/30">
+      <h3 class="text-base font-bold text-white">Confirm Deletion</h3>
+      <p id="confirmDeleteMsg" class="text-xs sm:text-sm text-slate-300">Are you sure you want to delete this item? This action cannot be undone.</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelDeleteBtn" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <button id="closeLightboxBtn" type="button" class="absolute top-4 right-4 p-2 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white transition" title="Close">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <img id="lightboxImg" src="" alt="Enlarged attachment" class="max-w-full max-h-[90vh] rounded-md object-contain shadow-2xl border border-slate-800" />
+  </div>
+
+  <!-- Comprehensive Settings Modal -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-lg w-full max-w-3xl p-5 sm:p-6 space-y-4 my-auto border border-[#30363d] max-h-[90vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-center justify-between border-b border-[#21262d] pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#e6edf3]">Settings &amp; Preferences</h2>
+          <p class="text-xs text-[#8b949e]">Customize appearance, reading layout, profile, and site config</p>
+        </div>
+        <button id="closeSetupModalBtn" type="button" class="p-1.5 rounded-md text-[#8b949e] hover:text-white hover:bg-[#21262d] transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Settings Tabs -->
+      <div class="flex flex-wrap gap-1.5 border-b border-[#21262d] pb-3">
+        <button type="button" data-settings-tab="appearance" class="settings-tab-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[#21262d] text-[#e6edf3] border border-[#30363d]">Appearance</button>
+        <button type="button" data-settings-tab="reading" class="settings-tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8b949e] hover:text-[#e6edf3]">Feed &amp; Reading</button>
+        <button type="button" data-settings-tab="profile" class="settings-tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8b949e] hover:text-[#e6edf3]">Profile</button>
+        <button type="button" data-settings-tab="firebase" class="settings-tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8b949e] hover:text-[#e6edf3]">Firebase &amp; Storage</button>
+      </div>
+
+      <!-- TAB 1: Appearance -->
+      <div id="settingsTab-appearance" class="settings-panel space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="prefTheme" class="block text-xs font-medium text-[#8b949e] mb-1.5">Color Theme</label>
+            <select id="prefTheme" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none focus:border-[#58a6ff]">
+              <option value="github">GitHub Dark (Default)</option>
+              <option value="oled">OLED Pitch Black</option>
+              <option value="nord">Nord Polar Night</option>
+              <option value="gruvbox">Gruvbox Dark</option>
+              <option value="dracula">Dracula</option>
+              <option value="light">Clean Light</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefAccent" class="block text-xs font-medium text-[#8b949e] mb-1.5">Accent Color</label>
+            <select id="prefAccent" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none focus:border-[#58a6ff]">
+              <option value="#58a6ff">Arch Blue (#58a6ff)</option>
+              <option value="#3fb950">Terminal Green (#3fb950)</option>
+              <option value="#d29922">Amber Gold (#d29922)</option>
+              <option value="#bc8cff">Gentoo Purple (#bc8cff)</option>
+              <option value="#f778ba">Rose (#f778ba)</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefDensity" class="block text-xs font-medium text-[#8b949e] mb-1.5">Feed Density</label>
+            <select id="prefDensity" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none focus:border-[#58a6ff]">
+              <option value="compact">Compact (High density)</option>
+              <option value="comfortable">Comfortable (Default)</option>
+              <option value="spacious">Spacious</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefFontScale" class="block text-xs font-medium text-[#8b949e] mb-1.5">Interface Font Size</label>
+            <select id="prefFontScale" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none focus:border-[#58a6ff]">
+              <option value="13px">Small (13px)</option>
+              <option value="14px">Default (14px)</option>
+              <option value="16px">Large (16px)</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefCodeSize" class="block text-xs font-medium text-[#8b949e] mb-1.5">Code Block Font Size</label>
+            <select id="prefCodeSize" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3] focus:outline-none focus:border-[#58a6ff]">
+              <option value="11px">Small (11px)</option>
+              <option value="12px">Default (12px)</option>
+              <option value="14px">Large (14px)</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-md bg-[#0d1117] border border-[#30363d]">
+            <div>
+              <div class="text-xs font-medium text-[#e6edf3]">Reduce Motion</div>
+              <div class="text-[11px] text-[#8b949e]">Disable UI transitions</div>
+            </div>
+            <input id="prefReduceMotion" type="checkbox" class="w-4 h-4 accent-[#238636]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Feed & Reading -->
+      <div id="settingsTab-reading" class="settings-panel hidden space-y-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="prefDefaultSort" class="block text-xs font-medium text-[#8b949e] mb-1.5">Default Sort Order</label>
+            <select id="prefDefaultSort" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3]">
+              <option value="newest">Newest First</option>
+              <option value="replies">Most Replies</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefTimestampMode" class="block text-xs font-medium text-[#8b949e] mb-1.5">Timestamp Format</label>
+            <select id="prefTimestampMode" class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs sm:text-sm text-[#e6edf3]">
+              <option value="relative">Relative (e.g., 5m ago)</option>
+              <option value="exact">Exact Date &amp; Time</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <label class="flex items-center justify-between p-3 rounded-md bg-[#0d1117] border border-[#30363d] cursor-pointer">
+            <span class="text-xs font-medium text-[#e6edf3]">Show Excerpts</span>
+            <input id="prefShowExcerpts" type="checkbox" class="w-4 h-4 accent-[#238636]" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-md bg-[#0d1117] border border-[#30363d] cursor-pointer">
+            <span class="text-xs font-medium text-[#e6edf3]">Show Thumbnails</span>
+            <input id="prefShowThumbs" type="checkbox" class="w-4 h-4 accent-[#238636]" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-md bg-[#0d1117] border border-[#30363d] cursor-pointer">
+            <span class="text-xs font-medium text-[#e6edf3]">Show Avatars</span>
+            <input id="prefShowAvatars" type="checkbox" class="w-4 h-4 accent-[#238636]" />
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 3: Profile -->
+      <div id="settingsTab-profile" class="settings-panel hidden space-y-4 text-xs sm:text-sm">
+        <div id="settingsProfileSignedOut" class="p-4 rounded-md bg-[#0d1117] border border-[#30363d] text-xs text-[#8b949e] flex items-center justify-between gap-3">
+          <span>Sign in to edit your username, avatar, and account details.</span>
+          <button id="settingsSignInBtn" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#238636] hover:bg-[#2ea043] text-white">Sign in</button>
+        </div>
+        <form id="settingsProfileForm" class="hidden space-y-3">
+          <div class="p-3 rounded-md bg-[#0d1117] border border-[#30363d] flex items-center justify-between gap-3">
+            <div class="text-xs">
+              <div class="text-[#8b949e]">Signed in as</div>
+              <div id="settingsUserEmail" class="font-mono text-[#e6edf3] mt-0.5"></div>
+            </div>
+            <label class="cursor-pointer px-3 py-1.5 rounded-md text-xs font-medium bg-[#21262d] hover:bg-[#30363d] text-[#e6edf3] border border-[#30363d]">
+              Change Avatar
+              <input id="settingsPfpInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+            </label>
+          </div>
+          <div id="settingsPfpStatus" class="hidden text-xs text-[#58a6ff] font-mono"></div>
+          <div>
+            <label for="settingsUsernameInput" class="block text-xs font-medium text-[#8b949e] mb-1">Display Name / Username</label>
+            <input id="settingsUsernameInput" type="text" maxlength="32" required class="w-full rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-sm text-[#e6edf3] focus:outline-none focus:border-[#58a6ff]" />
+          </div>
+          <button id="settingsSaveProfileBtn" type="submit" class="px-4 py-2 rounded-md text-xs font-semibold bg-[#238636] hover:bg-[#2ea043] text-white">Save Profile</button>
+        </form>
+      </div>
+
+      <!-- TAB 4: Firebase & Rules -->
+      <div id="settingsTab-firebase" class="settings-panel hidden space-y-3 text-xs sm:text-sm text-slate-300">
+        <div class="p-3.5 rounded-md bg-[#0d1117] border border-[#30363d] space-y-1">
+          <h3 class="font-semibold text-[#3fb950]">Connected Project: linuxarena123</h3>
+          <p class="text-xs text-[#8b949e]">Authentication and Cloud Firestore run on Firebase. Thread images are stored in a local <strong class="text-[#e6edf3]">SQLite image server</strong> (<code class="font-mono text-[#79c0ff]">server.py</code> → <code class="font-mono text-[#79c0ff]">images.db</code>) with client-side compression (≤ 2 MB).</p>
+        </div>
+        <div class="p-3.5 rounded-md bg-[#0d1117] border border-[#30363d] space-y-1">
+          <h3 class="text-xs font-semibold text-[#f778ba] uppercase tracking-wider">Phone Sign-In Requirements</h3>
+          <p class="text-xs text-[#8b949e]">1. <strong class="text-[#e6edf3]">Phone</strong> enabled in Firebase Console → Authentication → Sign-in method. 2. This exact origin in <strong class="text-[#e6edf3]">Authentication → Settings → Authorized domains</strong> — Firebase no longer accepts <code class="font-mono text-[#79c0ff]">localhost</code>: open the site via <code class="font-mono text-[#79c0ff]">http://127.0.0.1:8888</code> and authorize <code class="font-mono text-[#79c0ff]">127.0.0.1</code> (the console may warn “invalid host” — click Add anyway). 3. Billing enabled for real SMS numbers (test numbers work without it).</p>
+        </div>
+        <div class="p-3.5 rounded-md bg-[#0d1117] border border-[#30363d] space-y-2">
+          <h3 class="text-xs font-semibold text-[#f778ba] uppercase tracking-wider">Image Server URL (server.py)</h3>
+          <p class="text-xs text-[#8b949e]">Local dev uses <code class="font-mono text-[#79c0ff]">http://localhost:8888</code> automatically. For the live site, expose the server over a <strong class="text-[#e6edf3]">permanent</strong> HTTPS address (Cloudflare named tunnel or an ngrok static domain — see README) and paste the URL here — no redeploy needed.</p>
+          <div class="flex items-center gap-2">
+            <input id="imageApiUrlInput" type="url" placeholder="https://your-tunnel.trycloudflare.com" class="flex-1 rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-xs font-mono text-[#e6edf3] placeholder-[#6e7681] focus:outline-none focus:border-[#58a6ff]" />
+            <button id="saveImageApiUrlBtn" type="button" class="px-3 py-2 rounded-md text-xs font-semibold bg-[#238636] hover:bg-[#2ea043] text-white transition shrink-0">Save</button>
+          </div>
+          <p id="imageApiUrlStatus" class="text-[11px] font-mono text-[#8b949e]"></p>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-[#58a6ff] uppercase tracking-wider">Firestore Security Rules</h3>
+            <button id="copyFirestoreRulesBtn" type="button" class="text-[11px] px-2 py-0.5 rounded bg-[#21262d] hover:bg-[#30363d] text-[#e6edf3] border border-[#30363d]">Copy</button>
+          </div>
+          <pre id="firestoreRulesPre" class="p-3 rounded-md bg-[#0d1117] border border-[#30363d] text-[11px] font-mono text-[#8b949e] overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /threads/{threadId} {
+      allow read: if true;
+      allow create: if request.auth != null &amp;&amp; request.resource.data.authorId == request.auth.uid;
+      allow update: if request.auth != null &amp;&amp; (
+        resource.data.authorId == request.auth.uid ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount'])
+      );
+      allow delete: if request.auth != null &amp;&amp; resource.data.authorId == request.auth.uid;
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if request.auth != null &amp;&amp; request.resource.data.authorId == request.auth.uid;
+        allow delete: if request.auth != null &amp;&amp; resource.data.authorId == request.auth.uid;
+        match /comments/{commentId} {
+          allow read: if true;
+          allow create: if request.auth != null &amp;&amp; request.resource.data.authorId == request.auth.uid;
+          allow delete: if request.auth != null &amp;&amp; resource.data.authorId == request.auth.uid;
+        }
+      }
+    }
+  }
+}</pre>
+        </div>
+        <div class="p-3.5 rounded-md bg-[#0d1117] border border-[#30363d] space-y-1">
+          <h3 class="text-xs font-semibold text-[#f778ba] uppercase tracking-wider">Image Pipeline</h3>
+          <p class="text-xs text-[#8b949e]">Uploads → client-side canvas compression (≤ 2 MB) → <code class="font-mono text-[#79c0ff]">POST /api/images</code> on server.py (Bearer token verified against Firebase Auth) → SQLite <code class="font-mono text-[#79c0ff]">images.db</code> → served publicly at <code class="font-mono text-[#79c0ff]">GET /api/images/&lt;id&gt;</code> with immutable cache. Deletes require the owner's token.</p>
+          <p class="text-xs text-[#8b949e]">Keep <code class="font-mono text-[#79c0ff]">python3 server.py</code> running whenever images should be uploadable.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-[#21262d]">
+        <button id="resetPrefsBtn" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium text-rose-400 hover:bg-rose-500/10 border border-rose-500/30 transition">Reset Preferences</button>
+        <button id="doneSettingsBtn" type="button" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-[#21262d] hover:bg-[#30363d] text-[#e6edf3] border border-[#30363d] transition">Done</button>
+      </div>
+    </div>
+  </div>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Firebase Modular SDK v11+ Application Logic -->
+  <script type="module">
+    /**
+     * =========================================================================
+     * 1. FIREBASE CONFIGURATION BLOCK (EASY SETUP)
+     * =========================================================================
+     * Paste your Firebase Web App credentials from:
+     * Firebase Console -> Project Settings -> Your apps -> SDK setup and configuration
+     *
+     * Required Services in Firebase Console:
+     *  - Authentication: Enable "Google" Sign-In provider
+     *  - Cloud Firestore: Create database & apply recommended security rules
+     *  - Firebase Storage: Enable Storage & apply recommended security rules
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCSHWp5mv51Uv-KHDgAAbLImwVbk8Th8zw",
+      authDomain: "linuxarena123.firebaseapp.com",
+      databaseURL: "https://linuxarena123-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "linuxarena123",
+      storageBucket: "linuxarena123.firebasestorage.app",
+      messagingSenderId: "708047210444",
+      appId: "1:708047210444:web:2c030f07060c645ee73f69",
+      measurementId: "G-R4K7K8F9Y8"
+    };
+
+    // Firebase Modular SDK v11+ references (loaded via ES module imports from gstatic when configured)
+    let initializeApp;
+    let getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signInWithPhoneNumber, RecaptchaVerifier;
+    let getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager;
+
+    async function loadFirebaseSdk() {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js')
+      ]);
+      ({ initializeApp } = appMod);
+      ({ getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signInWithPhoneNumber, RecaptchaVerifier } = authMod);
+      ({ getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } = fsMod);
+    }
+
+    const FIRESTORE_RULES_TEXT = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /threads/{threadId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.authorId == request.auth.uid;
+      allow update: if request.auth != null && (
+        resource.data.authorId == request.auth.uid ||
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['replyCount', 'lastReplyAt', 'views', 'upvotes', 'upvotedBy'])
+      );
+      allow delete: if request.auth != null
+                    && resource.data.authorId == request.auth.uid;
+
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if request.auth != null
+                      && request.resource.data.authorId == request.auth.uid;
+        allow update: if request.auth != null && (
+          resource.data.authorId == request.auth.uid ||
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['upvotes', 'upvotedBy'])
+        );
+        allow delete: if request.auth != null
+                      && resource.data.authorId == request.auth.uid;
+
+        match /comments/{commentId} {
+          allow read: if true;
+          allow create: if request.auth != null
+                        && request.resource.data.authorId == request.auth.uid;
+          allow delete: if request.auth != null
+                        && resource.data.authorId == request.auth.uid;
+        }
+      }
+    }
+  }
+}`;
+
+    const CATEGORIES = [
+      'Arch / CachyOS',
+      'Fedora',
+      'Debian / Ubuntu',
+      'Desktop & Ricing',
+      'Kernel & Boot',
+      'General'
+    ];
+
+    const MAX_IMAGE_WIDTH = 1600;
+    const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
+
+    // App State
+    const isConfigured = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.trim().length > 0);
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    let currentUser = null;
+    let threads = [];
+    let activeReplies = [];
+    let selectedCategory = 'All';
+    let searchQuery = '';
+    let sortMode = 'newest'; // 'newest' | 'replies' | 'top'
+    let activeThreadId = null;
+    let editingThreadId = null;
+    let pendingThreadFromHash = null;
+    let suppressHashRoute = false;
+    let searchDebounceTimer = null;
+    let threadDraftTimer = null;
+
+    let unsubThreads = null;
+    let unsubReplies = null;
+    const unsubCommentsMap = new Map();
+
+    let pendingThreadFile = null;
+    let pendingReplyFile = null;
+    let pendingDeleteAction = null;
+
+    // Sample Demo Data (only shown when FIREBASE_CONFIG.apiKey is empty)
+    const DEMO_THREADS = [
+      {
+        id: 'demo-1',
+        title: 'CachyOS + BORE scheduler: noticeable latency drop on Wayland',
+        body: 'Switched my main workstation from standard Arch to CachyOS with the `linux-cachyos` kernel and BORE scheduler.\n\nChecking active scheduler and governor:\n```bash\ncat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor\nuname -r\n```\nFrame pacing in Sway/Hyprland feels noticeably smoother under heavy compile loads.',
+        category: 'Arch / CachyOS',
+        authorId: 'demo-user-1',
+        authorName: 'TuxDev',
+        authorPhoto: '',
+        imageUrl: '',
+        imagePath: '',
+        replyCount: 2,
+        createdAtMs: Date.now() - 1000 * 60 * 42
+      },
+      {
+        id: 'demo-2',
+        title: 'Fedora 41 Workstation: clean PipeWire low-latency setup for USB DACs',
+        body: 'If you are getting crackles at 48kHz on external USB audio interfaces, drop a custom WirePlumber/PipeWire config into `~/.config/pipewire/pipewire.conf.d/99-lowlatency.conf`:\n```ini\ncontext.properties = {\n  default.clock.rate = 48000\n  default.clock.min-quantum = 64\n}\n```\nThen restart the user service:\n```bash\nsystemctl --user restart pipewire pipewire-pulse wireplumber\n```',
+        category: 'Fedora',
+        authorId: 'demo-user-2',
+        authorName: 'FedoraFan',
+        authorPhoto: '',
+        imageUrl: '',
+        imagePath: '',
+        replyCount: 1,
+        createdAtMs: Date.now() - 1000 * 60 * 185
+      },
+      {
+        id: 'demo-3',
+        title: 'Fixing systemd-boot dual-boot entries after a Windows update',
+        body: 'Windows Boot Manager occasionally overwrites the EFI boot order. Booting from a live USB and running `efibootmgr` usually restores Linux Boot Manager to first place without reinstalling anything:\n```bash\nsudo efibootmgr\nsudo efibootmgr -o 0002,0000\n```',
+        category: 'Kernel & Boot',
+        authorId: 'demo-user-3',
+        authorName: 'KernelHacker',
+        authorPhoto: '',
+        imageUrl: '',
+        imagePath: '',
+        replyCount: 0,
+        createdAtMs: Date.now() - 1000 * 60 * 60 * 9
+      }
+    ];
+
+    const DEMO_REPLIES = {
+      'demo-1': [
+        {
+          id: 'demo-r1',
+          body: 'Confirmed on Ryzen 7000 as well. Pairing it with `ananicy-cpp` keeps background builds from starving the compositor.',
+          authorId: 'demo-user-2',
+          authorName: 'FedoraFan',
+          authorPhoto: '',
+          imageUrl: '',
+          createdAtMs: Date.now() - 1000 * 60 * 25,
+          comments: [
+            {
+              id: 'demo-c1',
+              body: 'Good tip — did you use the default CachyOS ananicy ruleset?',
+              authorId: 'demo-user-1',
+              authorName: 'TuxDev',
+              authorPhoto: '',
+              createdAtMs: Date.now() - 1000 * 60 * 12
+            }
+          ]
+        },
+        {
+          id: 'demo-r2',
+          body: 'Also check `zram-generator` defaults; 1:1 RAM ratio with `zstd` works great.',
+          authorId: 'demo-user-3',
+          authorName: 'KernelHacker',
+          authorPhoto: '',
+          imageUrl: '',
+          createdAtMs: Date.now() - 1000 * 60 * 8,
+          comments: []
+        }
+      ],
+      'demo-2': [
+        {
+          id: 'demo-r3',
+          body: 'Thank you! Setting `min-quantum = 64` fixed my Focusrite Scarlett buffer underruns immediately.',
+          authorId: 'demo-user-1',
+          authorName: 'TuxDev',
+          authorPhoto: '',
+          imageUrl: '',
+          createdAtMs: Date.now() - 1000 * 60 * 90,
+          comments: []
+        }
+      ]
+    };
+
+    // DOM Elements
+    const el = {
+      brandHomeBtn: document.getElementById('brandHomeBtn'),
+      modeBadge: document.getElementById('modeBadge'),
+      searchInput: document.getElementById('searchInput'),
+      searchInputMobile: document.getElementById('searchInputMobile'),
+      openSetupBtn: document.getElementById('openSetupBtn'),
+      bannerSetupBtn: document.getElementById('bannerSetupBtn'),
+      newThreadHeaderBtn: document.getElementById('newThreadHeaderBtn'),
+      feedNewThreadBtn: document.getElementById('feedNewThreadBtn'),
+      signInBtn: document.getElementById('signInBtn'),
+      userProfileWrap: document.getElementById('userProfileWrap'),
+      userAvatarImg: document.getElementById('userAvatarImg'),
+      userNameSpan: document.getElementById('userNameSpan'),
+      signOutBtn: document.getElementById('signOutBtn'),
+      configWarningBanner: document.getElementById('configWarningBanner'),
+      totalThreadCount: document.getElementById('totalThreadCount'),
+      categoryPills: document.getElementById('categoryPills'),
+      sortNewestBtn: document.getElementById('sortNewestBtn'),
+      sortRepliesBtn: document.getElementById('sortRepliesBtn'),
+      sortTopBtn: document.getElementById('sortTopBtn'),
+      feedView: document.getElementById('feedView'),
+      feedHeading: document.getElementById('feedHeading'),
+      feedSubheading: document.getElementById('feedSubheading'),
+      feedLoading: document.getElementById('feedLoading'),
+      feedError: document.getElementById('feedError'),
+      feedEmpty: document.getElementById('feedEmpty'),
+      threadList: document.getElementById('threadList'),
+      detailView: document.getElementById('detailView'),
+      backToFeedBtn: document.getElementById('backToFeedBtn'),
+      detailThreadCard: document.getElementById('detailThreadCard'),
+      replyAuthHint: document.getElementById('replyAuthHint'),
+      replyForm: document.getElementById('replyForm'),
+      replyBodyInput: document.getElementById('replyBodyInput'),
+      replyImageInput: document.getElementById('replyImageInput'),
+      replyImageInfo: document.getElementById('replyImageInfo'),
+      replyImageClearBtn: document.getElementById('replyImageClearBtn'),
+      replySubmitBtn: document.getElementById('replySubmitBtn'),
+      replyProgressWrap: document.getElementById('replyProgressWrap'),
+      replyProgressLabel: document.getElementById('replyProgressLabel'),
+      replyProgressPct: document.getElementById('replyProgressPct'),
+      replyProgressBar: document.getElementById('replyProgressBar'),
+      detailReplyCount: document.getElementById('detailReplyCount'),
+      repliesLoading: document.getElementById('repliesLoading'),
+      repliesEmpty: document.getElementById('repliesEmpty'),
+      repliesList: document.getElementById('repliesList'),
+      threadModal: document.getElementById('threadModal'),
+      threadModalTitle: document.getElementById('threadModalTitle'),
+      closeThreadModalBtn: document.getElementById('closeThreadModalBtn'),
+      cancelThreadModalBtn: document.getElementById('cancelThreadModalBtn'),
+      threadForm: document.getElementById('threadForm'),
+      threadTitleInput: document.getElementById('threadTitleInput'),
+      threadCategorySelect: document.getElementById('threadCategorySelect'),
+      threadBodyInput: document.getElementById('threadBodyInput'),
+      threadImageSection: document.getElementById('threadImageSection'),
+      threadImageInput: document.getElementById('threadImageInput'),
+      threadImageClearBtn: document.getElementById('threadImageClearBtn'),
+      threadImagePreviewWrap: document.getElementById('threadImagePreviewWrap'),
+      threadImagePreview: document.getElementById('threadImagePreview'),
+      threadImageName: document.getElementById('threadImageName'),
+      threadImageSize: document.getElementById('threadImageSize'),
+      threadProgressWrap: document.getElementById('threadProgressWrap'),
+      threadProgressLabel: document.getElementById('threadProgressLabel'),
+      threadProgressPct: document.getElementById('threadProgressPct'),
+      threadProgressBar: document.getElementById('threadProgressBar'),
+      submitThreadBtn: document.getElementById('submitThreadBtn'),
+      authPromptModal: document.getElementById('authPromptModal'),
+      authPromptText: document.getElementById('authPromptText'),
+      closeAuthPromptBtn: document.getElementById('closeAuthPromptBtn'),
+      modalSignInBtn: document.getElementById('modalSignInBtn'),
+      authModalHeading: document.getElementById('authModalHeading'),
+      authTabsWrap: document.getElementById('authTabsWrap'),
+      authTabLoginBtn: document.getElementById('authTabLoginBtn'),
+      authTabRegisterBtn: document.getElementById('authTabRegisterBtn'),
+      authTabPhoneBtn: document.getElementById('authTabPhoneBtn'),
+      phoneAuthForm: document.getElementById('phoneAuthForm'),
+      phoneStep1: document.getElementById('phoneStep1'),
+      phoneStep2: document.getElementById('phoneStep2'),
+      phoneInput: document.getElementById('phoneInput'),
+      sendCodeBtn: document.getElementById('sendCodeBtn'),
+      phoneCodeInput: document.getElementById('phoneCodeInput'),
+      verifyCodeBtn: document.getElementById('verifyCodeBtn'),
+      backToPhoneBtn: document.getElementById('backToPhoneBtn'),
+      phoneResendStatus: document.getElementById('phoneResendStatus'),
+      phoneSentTo: document.getElementById('phoneSentTo'),
+      phoneDomainFix: document.getElementById('phoneDomainFix'),
+      switchToLocalIpBtn: document.getElementById('switchToLocalIpBtn'),
+      emailLoginForm: document.getElementById('emailLoginForm'),
+      loginEmailInput: document.getElementById('loginEmailInput'),
+      loginPasswordInput: document.getElementById('loginPasswordInput'),
+      emailLoginSubmitBtn: document.getElementById('emailLoginSubmitBtn'),
+      emailRegisterForm: document.getElementById('emailRegisterForm'),
+      regEmailInput: document.getElementById('regEmailInput'),
+      regPasswordInput: document.getElementById('regPasswordInput'),
+      regRepeatPasswordInput: document.getElementById('regRepeatPasswordInput'),
+      emailRegisterSubmitBtn: document.getElementById('emailRegisterSubmitBtn'),
+      profileSetupForm: document.getElementById('profileSetupForm'),
+      regPfpPreview: document.getElementById('regPfpPreview'),
+      regPfpPlaceholder: document.getElementById('regPfpPlaceholder'),
+      regPfpInput: document.getElementById('regPfpInput'),
+      regPfpInfo: document.getElementById('regPfpInfo'),
+      regUsernameInput: document.getElementById('regUsernameInput'),
+      profileSetupSubmitBtn: document.getElementById('profileSetupSubmitBtn'),
+      googleAuthSection: document.getElementById('googleAuthSection'),
+      confirmDeleteModal: document.getElementById('confirmDeleteModal'),
+      confirmDeleteMsg: document.getElementById('confirmDeleteMsg'),
+      cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
+      confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
+      lightboxModal: document.getElementById('lightboxModal'),
+      closeLightboxBtn: document.getElementById('closeLightboxBtn'),
+      lightboxImg: document.getElementById('lightboxImg'),
+      setupModal: document.getElementById('setupModal'),
+      closeSetupModalBtn: document.getElementById('closeSetupModalBtn'),
+      copyFirestoreRulesBtn: document.getElementById('copyFirestoreRulesBtn'),
+      copyStorageRulesBtn: document.getElementById('copyStorageRulesBtn'),
+      firestoreRulesPre: document.getElementById('firestoreRulesPre'),
+      storageRulesPre: document.getElementById('storageRulesPre'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    // =========================================================================
+    // Utilities: XSS Escaping, Safe Formatting, Timestamps, Toasts, Clipboard
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatSafeBody(rawText) {
+      const text = String(rawText ?? '');
+      // Split on fenced code blocks ```lang\n...\n```
+      const parts = text.split(/(```[\s\S]*?```)/g);
+      return parts.map((part) => {
+        if (part.startsWith('```') && part.endsWith('```') && part.length >= 6) {
+          const inner = part.slice(3, -3);
+          const firstNewline = inner.indexOf('\n');
+          let lang = 'code';
+          let code = inner;
+          if (firstNewline !== -1) {
+            const maybeLang = inner.slice(0, firstNewline).trim();
+            if (/^[a-zA-Z0-9_-]{1,20}$/.test(maybeLang)) {
+              lang = maybeLang;
+              code = inner.slice(firstNewline + 1);
+            }
+          }
+          const highlighted = highlightCode(code.replace(/^\n+|\n+$/g, ''), lang);
+          return `
+            <div class="code-block-wrap my-3 rounded-md overflow-hidden border border-slate-700/80 bg-slate-950/90">
+              <div class="flex items-center justify-between px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 text-[11px] font-mono text-slate-400">
+                <span>${escapeHtml(lang)}</span>
+                <button type="button" class="copy-code-btn hover:text-emerald-400 transition">Copy</button>
+              </div>
+              <pre class="p-3 text-xs font-mono text-emerald-300/95 overflow-x-auto leading-relaxed"><code>${highlighted}</code></pre>
+            </div>
+          `;
+        }
+        // Escape regular text, support auto-links, **bold**, inline `code`, and line breaks
+        let safe = escapeHtml(part);
+        safe = safe.replace(/\bhttps?:\/\/[^\s<]+/g, (url) => {
+          let href = url;
+          let trailing = '';
+          const trailMatch = href.match(/[.,;:!?)\]&]+$/);
+          if (trailMatch) {
+            trailing = trailMatch[0];
+            href = href.slice(0, href.length - trailing.length);
+          }
+          return `<a class="auto-link" href="${href}" target="_blank" rel="noopener noreferrer">${href}</a>${trailing}`;
+        });
+        safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+        safe = safe.replace(/`([^`\n]+)`/g, '<code class="font-mono text-[0.85em] px-1.5 py-0.5 rounded bg-slate-900/90 text-sky-300 border border-slate-800">$1</code>');
+        safe = safe.replace(/\n/g, '<br>');
+        return `<span>${safe}</span>`;
+      }).join('');
+    }
+
+    function formatRelativeTime(msOrTs) {
+      if (userPrefs && userPrefs.timestampMode === 'exact') {
+        const m = typeof msOrTs === 'number' ? msOrTs : (msOrTs && typeof msOrTs.toMillis === 'function' ? msOrTs.toMillis() : Date.now());
+        return new Date(m).toLocaleString();
+      }
+      let ms = Date.now();
+      if (typeof msOrTs === 'number') {
+        ms = msOrTs;
+      } else if (msOrTs && typeof msOrTs.toMillis === 'function') {
+        ms = msOrTs.toMillis();
+      }
+      const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (diffSec < 60) return 'just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 30) return `${diffDay}d ago`;
+      return new Date(ms).toLocaleDateString();
+    }
+
+    function msForTs(ts) {
+      if (typeof ts === 'number') return ts;
+      if (ts && typeof ts.toMillis === 'function') return ts.toMillis();
+      return Date.now();
+    }
+
+    function relTimeSpan(ts) {
+      const ms = msForTs(ts);
+      return `<span class="rel-ts" data-ms="${ms}">${escapeHtml(formatRelativeTime(ms))}</span>`;
+    }
+
+    function friendlyAuthError(err) {
+      const code = (err && err.code) || '';
+      // Phone auth: since 2024 Firebase rejects the "localhost" origin for phone
+      // sign-in and returns INVALID_APP_CREDENTIAL / APP_NOT_AUTHORIZED instead of
+      // a domain error — which makes it look like the Phone provider is disabled
+      // even when it is ON in the console. Surface the real fix instead.
+      if (code === 'auth/invalid-app-credential' || code === 'auth/missing-app-credential' || code === 'auth/app-not-authorized') {
+        const host = (typeof location !== 'undefined' && location.hostname) || '';
+        if (host === 'localhost' || host === '0.0.0.0' || host === '127.0.0.1') {
+          return 'Firebase rejects phone sign-in from "' + (host || 'localhost') + '". Open the site via http://127.0.0.1:8888 and add "127.0.0.1" in Firebase Console → Authentication → Settings → Authorized domains (click Add even if the console warns it is invalid).';
+        }
+        return 'Phone app verification failed. Add "' + host + '" to Firebase Console → Authentication → Settings → Authorized domains. The Phone provider itself is enabled.';
+      }
+      const map = {
+        'auth/invalid-credential': 'Incorrect email or password.',
+        'auth/wrong-password': 'Incorrect email or password.',
+        'auth/user-not-found': 'No account found with that email.',
+        'auth/email-already-in-use': 'An account with this email already exists.',
+        'auth/weak-password': 'Password must be at least 6 characters.',
+        'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
+        'auth/popup-closed-by-user': 'Sign-in window was closed before finishing.',
+        'auth/cancelled-popup-request': 'Sign-in was cancelled.',
+        'auth/unauthorized-domain': 'This domain is not authorized in Firebase Authentication settings.',
+        'auth/operation-not-allowed': 'This sign-in provider is not enabled in Firebase Authentication.',
+        'auth/network-request-failed': 'Network error. Check your connection and try again.',
+        'auth/invalid-email': 'That email address looks invalid.',
+        'auth/invalid-phone-number': 'Enter a valid phone number in international format (e.g. +15551234567).',
+        'auth/missing-phone-number': 'Enter your phone number first.',
+        'auth/invalid-verification-code': 'That code is incorrect. Check the SMS and try again.',
+        'auth/code-expired': 'That code expired. Request a new one.',
+        'auth/missing-verification-code': 'Enter the 6-digit code from the SMS.',
+        'auth/quota-exceeded': 'SMS quota exceeded. Try again later.',
+        'auth/captcha-check-failed': 'reCAPTCHA verification failed — please try again.',
+        'auth/sms-quota-exceeded': 'SMS quota exceeded. Try again tomorrow.',
+        'auth/billing-not-enabled': 'Phone sign-in requires billing to be enabled on the Firebase project.'
+      };
+      return map[code] || (err && err.message) || 'Something went wrong. Please try again.';
+    }
+
+    function debounce(fn, ms) {
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    const SHELL_KEYWORDS = 'sudo|doas|apt-get|apt|pacman|yay|paru|dnf|yum|zypper|emerge|systemctl|journalctl|git|docker|podman|kubectl|make|cmake|gcc|clang|cargo|rustc|python3|python|pip3|pip|node|npm|pnpm|bun|cd|ls|cp|mv|rm|mkdir|rmdir|touch|cat|head|tail|less|grep|rg|sed|awk|find|fd|chmod|chown|ln|mount|umount|lsblk|fdisk|mkfs|tar|zip|unzip|gzip|zstd|curl|wget|ssh|scp|rsync|ping|ip|ss|ufw|iptables|kill|pkill|ps|top|htop|echo|export|source|alias|which|whereis|man|df|du|free|uname|lspci|lsusb|efibootmgr|grub-mkconfig|update-grub|nvim|vim|nano|sway|hyprland|if|then|else|elif|fi|for|while|do|done|case|esac|function|return|in';
+    const GENERIC_KEYWORDS = 'if|else|elif|for|while|return|import|export|from|const|let|var|function|class|def|end|do|then|fi|esac|in|true|false|null|nil|none|self|this|new|try|catch|except|finally|async|await|yield|public|private|static|void|int|char|float|double|struct|typedef';
+
+    function highlightCode(rawCode, lang) {
+      const l = String(lang || 'code').toLowerCase();
+      const shellish = ['code', 'bash', 'sh', 'shell', 'zsh', 'console', 'terminal'].includes(l);
+      const kwSrc = shellish ? SHELL_KEYWORDS : GENERIC_KEYWORDS;
+      try {
+        const master = new RegExp(
+          [
+            '(#[^\\n]*|//[^\\n]*)',                                      // 1: comment
+            '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\')',     // 2: string
+            '(\\$\\{?[A-Za-z_][A-Za-z0-9_]*\\}?)',                        // 3: variable
+            '(?<![\\w-])(--?[A-Za-z][\\w-]*)',                            // 4: flag
+            '(\\b\\d+(?:\\.\\d+)?\\b)',                                   // 5: number
+            `\\b(${kwSrc})\\b`                                            // 6: keyword
+          ].join('|'),
+          'g'
+        );
+        const classes = { 1: 'tok-com', 2: 'tok-str', 3: 'tok-var', 4: 'tok-flag', 5: 'tok-num', 6: shellish ? 'tok-cmd' : 'tok-kw' };
+        let out = '';
+        let last = 0;
+        let m;
+        while ((m = master.exec(rawCode)) !== null) {
+          if (m.index > last) out += escapeHtml(rawCode.slice(last, m.index));
+          const gi = m.slice(1).findIndex((g) => g !== undefined) + 1;
+          out += `<span class="${classes[gi] || 'tok-kw'}">${escapeHtml(m[0])}</span>`;
+          last = m.index + m[0].length;
+        }
+        out += escapeHtml(rawCode.slice(last));
+        return out;
+      } catch (_) {
+        return escapeHtml(rawCode);
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function avatarHtml(photoUrl, name, sizeClass = 'w-7 h-7') {
+      const initial = escapeHtml((name || 'U').trim().charAt(0).toUpperCase());
+      if (photoUrl) {
+        return `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name)}" class="user-avatar-el ${sizeClass} rounded-full object-cover border border-slate-700 shrink-0" />`;
+      }
+      return `<div class="user-avatar-el ${sizeClass} rounded-full bg-gradient-to-br from-emerald-500/30 to-sky-500/30 border border-emerald-500/40 flex items-center justify-center text-xs font-bold text-emerald-300 shrink-0">${initial}</div>`;
+    }
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'border-emerald-500/50 bg-emerald-950/90 text-emerald-200',
+        error: 'border-rose-500/50 bg-rose-950/90 text-rose-200',
+        info: 'border-sky-500/50 bg-slate-900/95 text-slate-200'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-4 py-3 rounded-md border shadow-xl text-xs sm:text-sm backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      div.textContent = message;
+      el.toastContainer.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 250);
+      }, 3600);
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // Client-Side Image Compression (<canvas>, max 1600px, quality ~0.82, <= 2MB)
+    // =========================================================================
+    async function compressImageFile(file) {
+      const allowed = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+      if (!allowed.includes(file.type)) {
+        throw new Error('Only PNG, JPEG, WebP, or GIF images are supported.');
+      }
+
+      // Preserve animated GIFs if already under 2 MB
+      if (file.type === 'image/gif' && file.size <= MAX_IMAGE_BYTES) {
+        return {
+          blob: file,
+          fileName: file.name,
+          mimeType: 'image/gif',
+          originalSize: file.size,
+          compressedSize: file.size
+        };
+      }
+
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        const url = URL.createObjectURL(file);
+        image.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(image);
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Failed to decode selected image.'));
+        };
+        image.src = url;
+      });
+
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      if (width > MAX_IMAGE_WIDTH) {
+        height = Math.round((height * MAX_IMAGE_WIDTH) / width);
+        width = MAX_IMAGE_WIDTH;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const targetMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+      let quality = 0.82;
+      let blob = await new Promise((res) => canvas.toBlob(res, targetMime, quality));
+
+      while (blob && blob.size > MAX_IMAGE_BYTES && quality > 0.35) {
+        quality -= 0.12;
+        blob = await new Promise((res) => canvas.toBlob(res, targetMime, quality));
+      }
+
+      if (!blob || blob.size > MAX_IMAGE_BYTES) {
+        throw new Error('Image is still larger than 2 MB after compression. Try a smaller image.');
+      }
+
+      const ext = targetMime === 'image/webp' ? 'webp' : 'jpg';
+      const baseName = file.name.replace(/\.[^.]+$/, '');
+      return {
+        blob,
+        fileName: `${baseName}.${ext}`,
+        mimeType: targetMime,
+        originalSize: file.size,
+        compressedSize: blob.size
+      };
+    }
+
+    // Image storage: local SQLite server (server.py) holding images.db.
+    // - Local dev: http://localhost:8888 (auto)
+    // - Live site: needs an HTTPS tunnel (e.g. `cloudflared tunnel --url http://localhost:8888`)
+    //   and the URL pasted in Settings → Firebase & Storage, or set below.
+    const DEFAULT_IMAGE_API_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:8888' : '';
+
+    function getImageApiUrl() {
+      try {
+        return (localStorage.getItem('la_image_api_url') || '').trim() || DEFAULT_IMAGE_API_URL;
+      } catch (_) {
+        return DEFAULT_IMAGE_API_URL;
+      }
+    }
+
+    // Legacy-safe image resolution: prefer the relative imagePath against the
+    // configured server URL so old posts revive when the tunnel URL changes.
+    function resolveImageUrl(item) {
+      if (!item) return '';
+      if (item.imagePath) {
+        const base = getImageApiUrl();
+        return base ? `${base}${item.imagePath}` : '';
+      }
+      return item.imageUrl || '';
+    }
+
+    async function uploadCompressedImage(compressed, progressWrap, progressBar, progressPct, progressLabel) {
+      if (!currentUser) throw new Error('Sign in required to upload images.');
+      const baseUrl = getImageApiUrl();
+      if (!baseUrl) {
+        throw new Error('Image server not configured. Run server.py and set its HTTPS URL in Settings → Firebase & Storage.');
+      }
+      const token = await currentUser.getIdToken();
+      progressWrap.classList.remove('hidden');
+      progressBar.style.width = '0%';
+      progressPct.textContent = '0%';
+      progressLabel.textContent = 'Uploading to image server...';
+
+      return await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `${baseUrl}/api/images`);
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        xhr.setRequestHeader('Content-Type', compressed.mimeType);
+        xhr.setRequestHeader('ngrok-skip-browser-warning', '1');
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = Math.round((ev.loaded / ev.total) * 100);
+            progressBar.style.width = `${pct}%`;
+            progressPct.textContent = `${pct}%`;
+          }
+        };
+        xhr.onload = () => {
+          progressWrap.classList.add('hidden');
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const data = JSON.parse(xhr.responseText);
+              resolve({ imageUrl: `${baseUrl}${data.path}`, imagePath: data.path });
+            } catch (_) {
+              reject(new Error('Image server returned an invalid response.'));
+            }
+          } else {
+            reject(new Error(`Upload failed (${xhr.status}): ${xhr.responseText}`));
+          }
+        };
+        xhr.onerror = () => {
+          progressWrap.classList.add('hidden');
+          reject(new Error('Could not reach the image server. Is server.py running and the URL correct?'));
+        };
+        xhr.send(compressed.blob);
+      });
+    }
+
+    async function deleteImageByPath(imagePath) {
+      if (!imagePath || !currentUser) return;
+      try {
+        const token = await currentUser.getIdToken();
+        await fetch(`${getImageApiUrl()}${imagePath}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}`, 'ngrok-skip-browser-warning': '1' }
+        });
+      } catch (_) {
+        /* server offline or image already gone — ignore */
+      }
+    }
+
+    // =========================================================================
+    // Firebase Initialization & Auth
+    // =========================================================================
+    async function initApp() {
+      populateCategorySelect();
+
+      if (!isConfigured) {
+        el.configWarningBanner.classList.remove('hidden');
+        el.modeBadge.classList.remove('hidden');
+        threads = [...DEMO_THREADS];
+        renderSidebarCategories();
+        renderFeed();
+        updateAuthUI();
+        routeFromHash();
+        return;
+      }
+
+      try {
+        await loadFirebaseSdk();
+        app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        try {
+          db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+        } catch (_) {
+          db = getFirestore(app);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          updateAuthUI();
+          if (activeThreadId) {
+            renderActiveThreadDetail();
+          }
+        });
+
+        subscribeToThreads();
+        routeFromHash();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        el.feedError.classList.remove('hidden');
+        el.feedError.textContent = `Firebase initialization failed: ${err.message}`;
+      }
+    }
+
+    function updateAuthUI() {
+      if (currentUser) {
+        el.signInBtn.classList.add('hidden');
+        el.userProfileWrap.classList.remove('hidden');
+        el.userProfileWrap.classList.add('flex');
+        el.userNameSpan.textContent = currentUser.displayName || currentUser.email || currentUser.phoneNumber || 'Linux User';
+        if (currentUser.photoURL) {
+          el.userAvatarImg.src = currentUser.photoURL;
+          el.userAvatarImg.classList.remove('hidden');
+        } else {
+          el.userAvatarImg.classList.add('hidden');
+        }
+        el.replyAuthHint.textContent = `Posting as ${currentUser.displayName || 'User'}`;
+      } else {
+        el.signInBtn.classList.remove('hidden');
+        el.userProfileWrap.classList.add('hidden');
+        el.userProfileWrap.classList.remove('flex');
+        el.replyAuthHint.textContent = 'Sign in to reply';
+      }
+      // Re-render feed/detail so upvote states and actions reflect auth
+      if (threads.length && el.detailView.classList.contains('hidden')) {
+        renderFeed();
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      if (!isConfigured) {
+        el.setupModal.classList.remove('hidden');
+        showToast('Add your FIREBASE_CONFIG first to enable Google Sign-In.', 'info');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        maybeShowProfileSetup();
+        showToast('Signed in with Google!', 'success');
+      } catch (err) {
+        console.error(err);
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            await signInWithRedirect(auth, new GoogleAuthProvider());
+            return;
+          } catch (err2) {
+            showToast(friendlyAuthError(err2), 'error');
+            return;
+          }
+        }
+        if (err && err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          showToast(friendlyAuthError(err), 'error');
+        }
+      }
+    }
+
+    let pendingPfpFile = null;
+
+    // Phone sign-in state
+    let phoneConfirmation = null;
+    let recaptchaVerifier = null;
+    let recaptchaSolved = false;
+    let resendTimerId = null;
+    let resendSeconds = 0;
+
+    function openAuthModal(tab = 'login') {
+      if (!isConfigured) {
+        el.setupModal.classList.remove('hidden');
+        showToast('Add your FIREBASE_CONFIG first to sign in.', 'info');
+        return;
+      }
+      el.authTabsWrap.classList.remove('hidden');
+      el.googleAuthSection.classList.remove('hidden');
+      el.profileSetupForm.classList.add('hidden');
+      el.authModalHeading.textContent = 'Welcome to Linux Arena';
+      el.authPromptText.textContent = 'Sign in or create an account to post threads, replies, and images.';
+      // The modal must be visible BEFORE switchAuthTab() renders the reCAPTCHA —
+      // the widget cannot render correctly into a display:none container.
+      el.authPromptModal.classList.remove('hidden');
+      resetPhoneFlow();
+      switchAuthTab(tab);
+    }
+
+    function switchAuthTab(tab) {
+      const activeCls = 'py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+      const idleCls = 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      el.authTabLoginBtn.className = tab === 'login' ? activeCls : idleCls;
+      el.authTabRegisterBtn.className = tab === 'register' ? activeCls : idleCls;
+      el.authTabPhoneBtn.className = tab === 'phone' ? activeCls : idleCls;
+      el.emailLoginForm.classList.toggle('hidden', tab !== 'login');
+      el.emailRegisterForm.classList.toggle('hidden', tab !== 'register');
+      const wasPhone = tab !== 'phone'; // will be true if we're leaving phone
+      el.phoneAuthForm.classList.toggle('hidden', tab !== 'phone');
+      if (tab !== 'phone') stopRecaptchaPoller();
+      if (tab === 'phone') {
+        el.phoneStep1.classList.remove('hidden');
+        el.phoneStep2.classList.add('hidden');
+        if (auth) { try { ensureRecaptcha(); startRecaptchaPoller(); } catch (err) { console.error('[PhoneAuth] reCAPTCHA init error:', err); } }
+        setTimeout(() => el.phoneInput.focus(), 60);
+      }
+    }
+
+    el.authTabLoginBtn.addEventListener('click', () => switchAuthTab('login'));
+    el.authTabRegisterBtn.addEventListener('click', () => switchAuthTab('register'));
+    el.authTabPhoneBtn.addEventListener('click', () => switchAuthTab('phone'));
+
+    el.emailLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      el.emailLoginSubmitBtn.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, el.loginEmailInput.value.trim(), el.loginPasswordInput.value);
+        el.emailLoginForm.reset();
+        maybeShowProfileSetup();
+        showToast('Logged in!', 'success');
+      } catch (err) {
+        showToast(friendlyAuthError(err), 'error');
+      } finally {
+        el.emailLoginSubmitBtn.disabled = false;
+      }
+    });
+
+    el.emailRegisterForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = el.regPasswordInput.value;
+      const pw2 = el.regRepeatPasswordInput.value;
+      if (pw !== pw2) {
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+      el.emailRegisterSubmitBtn.disabled = true;
+      try {
+        await createUserWithEmailAndPassword(auth, el.regEmailInput.value.trim(), pw);
+        el.emailRegisterForm.reset();
+        el.authTabsWrap.classList.add('hidden');
+        el.emailRegisterForm.classList.add('hidden');
+        el.emailLoginForm.classList.add('hidden');
+        el.googleAuthSection.classList.add('hidden');
+        el.profileSetupForm.classList.remove('hidden');
+        el.authModalHeading.textContent = 'Set Up Your Profile';
+        el.authPromptText.textContent = 'Pick a username and optional profile picture.';
+        pendingPfpFile = null;
+        el.regPfpPreview.classList.add('hidden');
+        el.regPfpPlaceholder.classList.remove('hidden');
+        el.regPfpInfo.textContent = 'PNG, JPG, WebP, or GIF';
+      } catch (err) {
+        showToast(friendlyAuthError(err), 'error');
+      } finally {
+        el.emailRegisterSubmitBtn.disabled = false;
+      }
+    });
+
+    // ---------------------------------------------------------------------
+    // Phone Sign-In (SMS verification code)
+    // ---------------------------------------------------------------------
+    function ensureRecaptcha() {
+      if (!recaptchaVerifier) {
+        recaptchaSolved = false;
+        recaptchaVerifier = new RecaptchaVerifier(auth, 'phoneRecaptchaContainer', {
+          size: 'normal',
+          callback: (token) => { recaptchaSolved = true; console.log('[PhoneAuth] recaptcha callback fired, token length:', token?.length); },
+          'expired-callback': () => { recaptchaSolved = false; console.log('[PhoneAuth] recaptcha callback fired - expired'); }
+        });
+        // The constructor does NOT auto-render — render() must be called explicitly
+        recaptchaVerifier.render().catch((err) => {
+          console.error('[PhoneAuth] reCAPTCHA render failed:', err);
+        });
+      }
+      return recaptchaVerifier;
+    }
+
+    // Start a background poller that checks widget state every 3s
+    // This catches cases where the callback doesn't fire but the user did solve it
+    function startRecaptchaPoller() {
+      if (window.__recaptchaPoller) return;
+      window.__recaptchaPoller = setInterval(() => {
+        if (recaptchaVerifier && typeof recaptchaVerifier.getWidgetId === 'function') {
+          const widgetId = recaptchaVerifier.getWidgetId();
+          if (typeof window.grecaptcha !== 'undefined' && widgetId >= 0) {
+            try {
+              const response = window.grecaptcha.getResponse(widgetId);
+              const solved = response.length > 0;
+              if (solved && !recaptchaSolved) {
+                recaptchaSolved = true;
+                console.log('[PhoneAuth] Poller detected solved captcha');
+              } else if (!solved && recaptchaSolved) {
+                recaptchaSolved = false;
+              }
+            } catch (_) {}
+          }
+        }
+      }, 3000);
+    }
+
+    function stopRecaptchaPoller() {
+      if (window.__recaptchaPoller) {
+        clearInterval(window.__recaptchaPoller);
+        window.__recaptchaPoller = null;
+      }
+    }
+
+    function disposeRecaptcha() {
+      try { recaptchaVerifier?.clear(); } catch (_) {}
+      recaptchaVerifier = null;
+      recaptchaSolved = false;
+    }
+
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out — please retry.`)), ms))
+      ]);
+    }
+
+    function startResendCountdown(seconds = 60) {
+      clearInterval(resendTimerId);
+      resendSeconds = seconds;
+      el.sendCodeBtn.disabled = true;
+      const tick = () => {
+        el.phoneResendStatus.textContent = resendSeconds > 0 ? `Resend available in ${resendSeconds}s` : '';
+        if (resendSeconds <= 0) {
+          clearInterval(resendTimerId);
+          el.sendCodeBtn.disabled = false;
+          el.sendCodeBtn.textContent = 'Resend Code';
+        }
+        resendSeconds -= 1;
+      };
+      tick();
+      resendTimerId = setInterval(tick, 1000);
+    }
+
+    function resetPhoneFlow() {
+      clearInterval(resendTimerId);
+      resendTimerId = null;
+      phoneConfirmation = null;
+      disposeRecaptcha();
+      stopRecaptchaPoller();
+      el.phoneStep1.classList.remove('hidden');
+      el.phoneStep2.classList.add('hidden');
+      el.phoneInput.value = '';
+      el.phoneCodeInput.value = '';
+      el.sendCodeBtn.disabled = false;
+      el.sendCodeBtn.textContent = 'Send Verification Code';
+      el.phoneResendStatus.textContent = '';
+      el.phoneDomainFix?.classList.add('hidden');
+    }
+
+    el.phoneAuthForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Step 2 visible → verify the code
+      if (!el.phoneStep2.classList.contains('hidden')) {
+        const code = el.phoneCodeInput.value.trim();
+        if (!/^\d{6}$/.test(code)) {
+          showToast('Enter the 6-digit code from the SMS.', 'error');
+          return;
+        }
+        if (!phoneConfirmation) {
+          showToast('Session expired — request a new code.', 'error');
+          resetPhoneFlow();
+          return;
+        }
+        el.verifyCodeBtn.disabled = true;
+        try {
+          await withTimeout(phoneConfirmation.confirm(code), 20000, 'Verifying the code');
+          phoneConfirmation = null;
+          el.authPromptModal.classList.add('hidden');
+          showToast('Signed in with phone!', 'success');
+          maybeShowProfileSetup();
+        } catch (err) {
+          console.error(err);
+          showToast(friendlyAuthError(err), 'error');
+        } finally {
+          el.verifyCodeBtn.disabled = false;
+        }
+        return;
+      }
+
+      // Step 1 → send the code
+      const raw = el.phoneInput.value.trim().replace(/[\s()\-.]/g, '');
+      const phone = raw.startsWith('+') ? raw : `+${raw}`;
+      if (!/^\+\d{8,15}$/.test(phone)) {
+        showToast('Enter the number in international format, e.g. +15551234567.', 'error');
+        return;
+      }
+      // Force re-render check
+      if (recaptchaVerifier) {
+        await recaptchaVerifier.render().catch(() => {});
+      }
+      console.log('[PhoneAuth] recaptchaSolved =', recaptchaSolved);
+      // Fallback: check the widget's internal state directly
+      let widgetSolved = false;
+      if (recaptchaVerifier && typeof recaptchaVerifier.getWidgetId === 'function') {
+        const widgetId = recaptchaVerifier.getWidgetId();
+        if (typeof window.grecaptcha !== 'undefined' && widgetId >= 0) {
+          try { widgetSolved = window.grecaptcha.getResponse(widgetId).length > 0; } catch (_) {}
+        }
+      }
+      console.log('[PhoneAuth] widgetSolved =', widgetSolved);
+      if (!recaptchaSolved && !widgetSolved) {
+        try { ensureRecaptcha(); } catch (_) {}
+        showToast('Tick the “I’m not a robot” check first.', 'error');
+        return;
+      }
+      // If widget says solved but callback didn't fire, sync it
+      if (!recaptchaSolved && widgetSolved) recaptchaSolved = true;
+      el.sendCodeBtn.disabled = true;
+      el.sendCodeBtn.textContent = 'Sending...';
+      try {
+        const verifier = ensureRecaptcha();
+        await verifier.render().catch(() => {});
+        phoneConfirmation = await withTimeout(signInWithPhoneNumber(auth, phone, verifier), 30000, 'Sending the code');
+      } catch (err) {
+        console.error('[PhoneAuth] signInWithPhoneNumber failed:', err);
+        const domainErr = ['auth/invalid-app-credential', 'auth/missing-app-credential', 'auth/app-not-authorized', 'auth/unauthorized-domain'].includes(err?.code);
+        let msg;
+        if (err?.code === 'auth/unauthorized-domain') {
+          msg = `Phone auth blocked: add ${location.hostname} to Firebase Console → Authentication → Settings → Authorized domains`;
+        } else if (err?.code === 'auth/argument-error') {
+          msg = 'reCAPTCHA config missing — in Firebase Console → Authentication → Sign-in method → Phone, click Configure and save';
+        } else if (err?.code === 'auth/operation-not-allowed') {
+          msg = 'Phone provider not fully enabled — in Firebase Console → Authentication → Sign-in method → Phone, toggle OFF then ON, then click Save. Wait 1 min.';
+        } else {
+          msg = friendlyAuthError(err);
+        }
+        showToast(msg, 'error');
+        if (domainErr) el.phoneDomainFix.classList.remove('hidden');
+        // reCAPTCHA tokens are single-use: a failed attempt burns the token, so the
+        // widget must be cleared and re-created or every retry fails the same way.
+        disposeRecaptcha();
+        try { ensureRecaptcha(); startRecaptchaPoller(); } catch (_) {}
+        el.sendCodeBtn.disabled = false;
+        el.sendCodeBtn.textContent = 'Send Verification Code';
+        return;
+      }
+      el.phoneSentTo.textContent = phone;
+      el.phoneStep1.classList.add('hidden');
+      el.phoneStep2.classList.remove('hidden');
+      el.phoneCodeInput.value = '';
+      setTimeout(() => el.phoneCodeInput.focus(), 60);
+      startResendCountdown(60);
+      showToast('Verification code sent!', 'success');
+    });
+
+    el.backToPhoneBtn.addEventListener('click', () => {
+      clearInterval(resendTimerId);
+      phoneConfirmation = null;
+      disposeRecaptcha();
+      stopRecaptchaPoller();
+      el.phoneStep2.classList.add('hidden');
+      el.phoneStep1.classList.remove('hidden');
+      el.sendCodeBtn.disabled = false;
+      el.sendCodeBtn.textContent = 'Send Verification Code';
+      el.phoneResendStatus.textContent = '';
+      try { ensureRecaptcha(); startRecaptchaPoller(); } catch (_) {}
+      setTimeout(() => el.phoneInput.focus(), 60);
+    });
+
+    // One-click workaround for the "localhost" rejection: reload the same page
+    // from 127.0.0.1 (which Firebase accepts once it is in Authorized domains).
+    el.switchToLocalIpBtn.addEventListener('click', () => {
+      try {
+        const url = new URL(location.href);
+        url.hostname = '127.0.0.1';
+        location.href = url.toString();
+      } catch (_) {
+        location.href = `http://127.0.0.1:${location.port || '8888'}${location.pathname}${location.hash}`;
+      }
+    });
+
+    // After sign-in, force one-time profile setup for users without a username
+    function maybeShowProfileSetup() {
+      const user = auth.currentUser;
+      if (user && !user.displayName) {
+        el.authTabsWrap.classList.add('hidden');
+        el.emailLoginForm.classList.add('hidden');
+        el.emailRegisterForm.classList.add('hidden');
+        el.phoneAuthForm.classList.add('hidden');
+        el.googleAuthSection.classList.add('hidden');
+        el.profileSetupForm.classList.remove('hidden');
+        el.authModalHeading.textContent = 'Set Up Your Profile';
+        el.authPromptText.textContent = 'Pick a username and optional profile picture to finish signing in.';
+        el.authPromptModal.classList.remove('hidden');
+        setTimeout(() => el.regUsernameInput.focus(), 60);
+      } else {
+        el.authPromptModal.classList.add('hidden');
+      }
+    }
+
+    el.regPfpInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        pendingPfpFile = compressed;
+        el.regPfpPreview.src = URL.createObjectURL(compressed.blob);
+        el.regPfpPreview.classList.remove('hidden');
+        el.regPfpPlaceholder.classList.add('hidden');
+        el.regPfpInfo.textContent = `${compressed.fileName} (${formatBytes(compressed.compressedSize)})`;
+      } catch (err) {
+        pendingPfpFile = null;
+        showToast(err.message, 'error');
+      }
+    });
+
+    el.profileSetupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = el.regUsernameInput.value.trim();
+      if (!username) return;
+      el.profileSetupSubmitBtn.disabled = true;
+      try {
+        let photoURL = '';
+        if (pendingPfpFile && auth.currentUser) {
+          const dummyWrap = document.createElement('div');
+          const dummyBar = document.createElement('div');
+          const dummyPct = document.createElement('span');
+          const dummyLbl = document.createElement('span');
+          const uploaded = await uploadCompressedImage(pendingPfpFile, dummyWrap, dummyBar, dummyPct, dummyLbl);
+          photoURL = uploaded.imageUrl;
+        }
+        await updateProfile(auth.currentUser, { displayName: username, photoURL: photoURL || null });
+        currentUser = auth.currentUser;
+        updateAuthUI();
+        el.profileSetupForm.reset();
+        el.authPromptModal.classList.add('hidden');
+        showToast(`Welcome, ${username}!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not save profile.', 'error');
+      } finally {
+        el.profileSetupSubmitBtn.disabled = false;
+      }
+    });
+
+    async function handleSignOut() {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        showToast('Signed out.', 'info');
+      } catch (err) {
+        showToast(err.message || 'Sign out failed.', 'error');
+      }
+    }
+
+    function requireAuthOrPrompt(actionLabel) {
+      if (!isConfigured) {
+        el.setupModal.classList.remove('hidden');
+        showToast(`Configure FIREBASE_CONFIG to ${actionLabel}.`, 'info');
+        return false;
+      }
+      if (!currentUser) {
+        el.authPromptText.textContent = `Guests can browse all threads and replies. Sign in with Google, email, or phone to ${actionLabel}.`;
+        el.authPromptModal.classList.remove('hidden');
+        return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // Firestore Real-Time Feed & Rendering
+    // =========================================================================
+    function subscribeToThreads() {
+      if (unsubThreads) unsubThreads();
+      el.feedLoading.classList.remove('hidden');
+      el.feedError.classList.add('hidden');
+
+      const q = query(collection(db, 'threads'), orderBy('createdAt', 'desc'));
+      unsubThreads = onSnapshot(
+        q,
+        (snapshot) => {
+          el.feedLoading.classList.add('hidden');
+          threads = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderSidebarCategories();
+          renderFeed();
+          if (!activeThreadId && pendingThreadFromHash) {
+            const exists = threads.some((t) => t.id === pendingThreadFromHash);
+            if (exists) {
+              const wanted = pendingThreadFromHash;
+              pendingThreadFromHash = null;
+              openThreadDetail(wanted);
+            }
+          }
+          if (activeThreadId) {
+            const stillExists = threads.some((t) => t.id === activeThreadId);
+            if (!stillExists) {
+              closeThreadDetail();
+            } else {
+              renderActiveThreadDetail();
+            }
+          }
+        },
+        (err) => {
+          el.feedLoading.classList.add('hidden');
+          el.feedError.classList.remove('hidden');
+          el.feedError.textContent = `Firestore error: ${err.message}. Check your Firestore security rules and config.`;
+        }
+      );
+    }
+
+    function populateCategorySelect() {
+      el.threadCategorySelect.innerHTML = CATEGORIES.map(
+        (cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`
+      ).join('');
+    }
+
+    function renderSidebarCategories() {
+      el.totalThreadCount.textContent = String(threads.length);
+      const counts = { All: threads.length };
+      for (const cat of CATEGORIES) counts[cat] = 0;
+      for (const t of threads) {
+        if (counts[t.category] !== undefined) counts[t.category]++;
+      }
+
+      const items = ['All', ...CATEGORIES];
+      el.categoryPills.innerHTML = items.map((cat) => {
+        const active = selectedCategory === cat;
+        const label = cat === 'All' ? 'All Topics' : cat;
+        return `
+          <button type="button" data-category="${escapeHtml(cat)}" class="category-pill-btn flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition ${
+            active
+              ? 'bg-[#1f6feb]/15 text-[#e6edf3] border-l-2 border-[#58a6ff] font-semibold'
+              : 'text-[#8b949e] hover:bg-[#21262d]/60 hover:text-[#e6edf3]'
+          }">
+            <span class="truncate">${escapeHtml(label)}</span>
+            <span class="font-mono text-[11px] opacity-80">${counts[cat] ?? 0}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredThreads() {
+      const q = searchQuery.trim().toLowerCase();
+      const list = threads.filter((t) => {
+        if (selectedCategory !== 'All' && t.category !== selectedCategory) return false;
+        if (!q) return true;
+        return (
+          (t.title || '').toLowerCase().includes(q) ||
+          (t.body || '').toLowerCase().includes(q) ||
+          (t.category || '').toLowerCase().includes(q) ||
+          (t.authorName || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (sortMode === 'replies') {
+        return [...list].sort((a, b) => (b.replyCount || 0) - (a.replyCount || 0));
+      }
+      if (sortMode === 'top') {
+        return [...list].sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0));
+      }
+      return list;
+    }
+
+    function renderFeed() {
+      const filtered = getFilteredThreads();
+      el.feedHeading.textContent = selectedCategory === 'All' ? 'All Discussions' : selectedCategory;
+      el.feedSubheading.textContent = `${filtered.length} thread${filtered.length === 1 ? '' : 's'}${isConfigured ? ' · Live Firestore' : ' · Sample Preview'}`;
+
+      if (filtered.length === 0) {
+        el.threadList.innerHTML = '';
+        el.feedEmpty.classList.remove('hidden');
+        return;
+      }
+      el.feedEmpty.classList.add('hidden');
+
+      el.threadList.innerHTML = filtered.map((t) => {
+        const plainPreview = (t.body || '').replace(/```[\s\S]*?```/g, '[code snippet]').replace(/\n+/g, ' ').trim();
+        const snippet = plainPreview.length > 180 ? `${plainPreview.slice(0, 180)}...` : plainPreview;
+        const ts = msForTs(t.createdAt || t.createdAtMs);
+        const upvotes = t.upvotes || 0;
+        const views = t.views || 0;
+        const upvoted = Boolean(currentUser && Array.isArray(t.upvotedBy) && t.upvotedBy.includes(currentUser.uid));
+        const thumbSrc = resolveImageUrl(t);
+
+        return `
+          <article data-thread-id="${escapeHtml(t.id)}" class="thread-card forum-row px-4 py-3.5 cursor-pointer flex items-start justify-between gap-4">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#21262d] text-[#79c0ff] border border-[#30363d]">${escapeHtml(t.category || 'General')}</span>
+                <h3 class="text-sm sm:text-[15px] font-semibold text-[#e6edf3] hover:text-[#58a6ff] leading-snug truncate">${escapeHtml(t.title)}</h3>
+              </div>
+              <p class="thread-excerpt text-xs text-[#8b949e] line-clamp-1">${escapeHtml(snippet)}</p>
+              <div class="flex items-center gap-2 text-[11px] text-[#6e7681] pt-0.5">
+                ${avatarHtml(t.authorPhoto, t.authorName, 'w-4 h-4')}
+                <span class="font-medium text-[#8b949e]">${escapeHtml(t.authorName || 'Anonymous')}</span>
+                <span>·</span>
+                ${relTimeSpan(ts)}
+                <span>·</span>
+                <span>${views} view${views === 1 ? '' : 's'}</span>
+                ${thumbSrc ? '<span>·</span><span class="font-mono text-[#79c0ff]">[img]</span>' : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0 self-center">
+              ${thumbSrc ? `
+                <img src="${escapeHtml(thumbSrc)}" alt="Thumbnail" class="thread-thumb lightbox-trigger hidden sm:block w-14 h-10 rounded object-cover border border-[#30363d] hover:opacity-90" />
+              ` : ''}
+              <button type="button" data-quick-upvote-id="${escapeHtml(t.id)}" title="Upvote" class="quick-upvote-btn flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#0d1117] border border-[#30363d] text-xs font-mono text-[#8b949e] hover:text-[#58a6ff] hover:border-[#58a6ff]/60 transition ${upvoted ? 'upvoted' : ''}">
+                <span class="text-[10px] leading-none">▲</span>
+                <span>${upvotes}</span>
+              </button>
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0d1117] border border-[#30363d] text-xs font-mono text-[#8b949e]">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>${t.replyCount || 0}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // Thread Detail, Replies & Nested Comments
+    // =========================================================================
+    // ---------------------------------------------------------------------
+    // Hash routing (#/t/<threadId>) — shareable thread links + back/forward
+    // ---------------------------------------------------------------------
+    function setThreadHash(threadId) {
+      const target = threadId ? `#/t/${encodeURIComponent(threadId)}` : '#/';
+      if (location.hash === target) return;
+      suppressHashRoute = true;
+      try {
+        history.pushState(null, '', target);
+      } catch (_) {
+        location.hash = target;
+      }
+      setTimeout(() => { suppressHashRoute = false; }, 0);
+    }
+
+    function routeFromHash() {
+      const m = location.hash.match(/^#\/t\/(.+)$/);
+      const id = m ? decodeURIComponent(m[1]) : null;
+      if (!id) {
+        if (activeThreadId) closeThreadDetail();
+        return;
+      }
+      if (id === activeThreadId) return;
+      const t = threads.find((x) => x.id === id);
+      if (t) {
+        if (el.detailView.classList.contains('hidden')) {
+          openThreadDetail(id);
+        } else {
+          activeThreadId = id;
+          setThreadHash(id);
+          renderActiveThreadDetail();
+          subscribeToReplies(id);
+          registerThreadView(id);
+          window.scrollTo({ top: 0 });
+        }
+      } else {
+        // Thread not loaded yet — stash and wait for the Firestore snapshot
+        pendingThreadFromHash = id;
+        if (!el.detailView.classList.contains('hidden')) closeThreadDetail();
+      }
+    }
+
+    function registerThreadView(threadId) {
+      if (!isConfigured || !currentUser || !db) return;
+      const key = `la_viewed_${threadId}`;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+      } catch (_) {
+        return;
+      }
+      updateDoc(doc(db, 'threads', threadId), { views: increment(1) }).catch(() => {});
+    }
+
+    async function toggleUpvote(docParts, data) {
+      if (!isConfigured) {
+        showToast('Connect Firebase to enable upvotes.', 'info');
+        return;
+      }
+      if (!requireAuthOrPrompt('upvote posts')) return;
+      const has = Array.isArray(data.upvotedBy) && data.upvotedBy.includes(currentUser.uid);
+      try {
+        await updateDoc(doc(db, ...docParts), {
+          upvotes: increment(has ? -1 : 1),
+          upvotedBy: has ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+        });
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Could not register your upvote.', 'error');
+      }
+    }
+
+    function openThreadDetail(threadId) {
+      activeThreadId = threadId;
+      setThreadHash(threadId);
+      el.feedView.classList.add('hidden');
+      el.detailView.classList.remove('hidden');
+      renderActiveThreadDetail();
+      subscribeToReplies(threadId);
+      registerThreadView(threadId);
+      restoreReplyDraft();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeThreadDetail() {
+      activeThreadId = null;
+      if (unsubReplies) {
+        unsubReplies();
+        unsubReplies = null;
+      }
+      for (const unsub of unsubCommentsMap.values()) unsub();
+      unsubCommentsMap.clear();
+      activeReplies = [];
+      el.detailView.classList.add('hidden');
+      el.feedView.classList.remove('hidden');
+      setThreadHash(null);
+    }
+
+    function renderActiveThreadDetail() {
+      const t = threads.find((item) => item.id === activeThreadId);
+      if (!t) return;
+      const isAuthor = Boolean(currentUser && currentUser.uid === t.authorId);
+      const ts = msForTs(t.createdAt || t.createdAtMs);
+      const upvotes = t.upvotes || 0;
+      const views = t.views || 0;
+      const upvoted = Boolean(currentUser && Array.isArray(t.upvotedBy) && t.upvotedBy.includes(currentUser.uid));
+      const detailImgSrc = resolveImageUrl(t);
+
+      el.detailThreadCard.innerHTML = `
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5">
+            ${avatarHtml(t.authorPhoto, t.authorName, 'w-9 h-9')}
+            <div>
+              <div class="text-sm font-semibold text-white">${escapeHtml(t.authorName || 'Anonymous')}</div>
+              <div class="text-xs text-slate-400">${relTimeSpan(ts)}${t.editedAt ? ' · edited' : ''}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(t.category || 'General')}</span>
+            <button id="copyThreadLinkBtn" type="button" title="Copy shareable link" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              <span class="hidden sm:inline">Copy link</span>
+            </button>
+            ${isAuthor ? `
+              <button id="editActiveThreadBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Edit</button>
+              <button id="deleteActiveThreadBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">Delete</button>
+            ` : ''}
+          </div>
+        </div>
+
+        <h1 class="text-xl sm:text-2xl font-bold text-white leading-snug">${escapeHtml(t.title)}</h1>
+
+        <div class="text-sm text-slate-300 leading-relaxed break-words">
+          ${formatSafeBody(t.body)}
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button id="threadUpvoteBtn" type="button" class="upvote-btn flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#21262d] border border-[#30363d] text-[#8b949e] hover:text-[#58a6ff] hover:border-[#58a6ff]/60 transition ${upvoted ? 'upvoted' : ''}">
+            <span class="text-[11px] leading-none">▲</span>
+            <span id="threadUpvoteCount">${upvotes}</span>
+            <span class="hidden sm:inline font-medium">${upvoted ? 'Upvoted' : 'Upvote'}</span>
+          </button>
+          <span class="text-xs text-slate-500 font-mono">${views} view${views === 1 ? '' : 's'}</span>
+        </div>
+
+        ${detailImgSrc ? `
+          <div class="pt-2">
+            <img src="${escapeHtml(detailImgSrc)}" alt="Thread attachment" class="lightbox-trigger max-h-[460px] rounded-md object-contain border border-slate-700/80 cursor-zoom-in" />
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function subscribeToReplies(threadId) {
+      if (unsubReplies) unsubReplies();
+      for (const unsub of unsubCommentsMap.values()) unsub();
+      unsubCommentsMap.clear();
+
+      if (!isConfigured) {
+        const demoList = DEMO_REPLIES[threadId] || [];
+        activeReplies = demoList;
+        renderRepliesList(demoList, true);
+        return;
+      }
+
+      el.repliesLoading.classList.remove('hidden');
+      el.repliesEmpty.classList.add('hidden');
+      el.repliesList.innerHTML = '';
+
+      const q = query(collection(db, 'threads', threadId, 'replies'), orderBy('createdAt', 'asc'));
+      unsubReplies = onSnapshot(
+        q,
+        (snap) => {
+          el.repliesLoading.classList.add('hidden');
+          const replies = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          activeReplies = replies;
+          renderRepliesList(replies, false);
+          for (const r of replies) {
+            subscribeToComments(threadId, r.id);
+          }
+        },
+        (err) => {
+          el.repliesLoading.classList.add('hidden');
+          showToast(`Failed to load replies: ${err.message}`, 'error');
+        }
+      );
+    }
+
+    function renderRepliesList(replies, isDemo) {
+      el.detailReplyCount.textContent = String(replies.length);
+      if (replies.length === 0) {
+        el.repliesEmpty.classList.remove('hidden');
+        el.repliesList.innerHTML = '';
+        return;
+      }
+      el.repliesEmpty.classList.add('hidden');
+
+      el.repliesList.innerHTML = replies.map((r) => {
+        const isAuthor = Boolean(currentUser && currentUser.uid === r.authorId);
+        const ts = msForTs(r.createdAt || r.createdAtMs);
+        const replyUpvoted = Boolean(currentUser && Array.isArray(r.upvotedBy) && r.upvotedBy.includes(currentUser.uid));
+        return `
+          <div data-reply-id="${escapeHtml(r.id)}" class="glass rounded-lg p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${avatarHtml(r.authorPhoto, r.authorName, 'w-7 h-7')}
+                <span class="text-xs sm:text-sm font-semibold text-white">${escapeHtml(r.authorName || 'Anonymous')}</span>
+                <span class="text-slate-600">·</span>
+                <span class="text-xs text-slate-400">${relTimeSpan(ts)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-reply-upvote-id="${escapeHtml(r.id)}" title="Upvote reply" class="reply-upvote-btn flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-800/70 border border-slate-700/70 text-slate-400 hover:text-[#58a6ff] hover:border-[#58a6ff]/60 transition ${replyUpvoted ? 'upvoted' : ''}">▲ ${r.upvotes || 0}</button>
+                ${isAuthor ? `
+                  <button type="button" data-delete-reply-id="${escapeHtml(r.id)}" class="delete-reply-btn text-xs text-rose-400 hover:text-rose-300 px-2 py-0.5 rounded hover:bg-rose-500/10 transition">Delete</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="text-sm text-slate-300 leading-relaxed break-words">
+              ${formatSafeBody(r.body)}
+            </div>
+
+            ${resolveImageUrl(r) ? `
+              <div>
+                <img src="${escapeHtml(resolveImageUrl(r))}" alt="Reply attachment" class="lightbox-trigger max-h-72 rounded-md object-contain border border-slate-700/80 cursor-zoom-in" />
+              </div>
+            ` : ''}
+
+            <!-- Nested Comments Container -->
+            <div class="pt-3 border-t border-slate-800/90 space-y-2.5">
+              <div id="comments-for-${escapeHtml(r.id)}" class="space-y-2">
+                ${isDemo && Array.isArray(r.comments) ? r.comments.map((c) => renderCommentHtml(r.id, c)).join('') : ''}
+              </div>
+
+              <form data-comment-reply-id="${escapeHtml(r.id)}" class="comment-form flex items-center gap-2">
+                <input type="text" placeholder="Add a comment..." class="comment-input flex-1 rounded-md bg-slate-900/80 border border-slate-800 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500/60" />
+                <button type="submit" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Comment</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCommentHtml(replyId, c) {
+      const isAuthor = Boolean(currentUser && currentUser.uid === c.authorId);
+      const ts = c.createdAt || c.createdAtMs;
+      return `
+        <div class="flex items-start justify-between gap-2 pl-3 border-l-2 border-slate-700/80 py-0.5">
+          <div class="flex items-start gap-2 min-w-0">
+            ${avatarHtml(c.authorPhoto, c.authorName, 'w-5 h-5 mt-0.5')}
+            <div class="text-xs text-slate-300 leading-relaxed break-words">
+              <span class="font-semibold text-white">${escapeHtml(c.authorName || 'Anonymous')}</span>
+              <span class="text-slate-500 ml-1">${relTimeSpan(ts)}</span>
+              <div class="mt-0.5 text-slate-300">${formatSafeBody(c.body)}</div>
+            </div>
+          </div>
+          ${isAuthor ? `
+            <button type="button" data-delete-comment-id="${escapeHtml(c.id)}" data-parent-reply-id="${escapeHtml(replyId)}" class="delete-comment-btn shrink-0 text-[11px] text-rose-400 hover:text-rose-300 px-1.5 py-0.5 rounded hover:bg-rose-500/10">Delete</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function subscribeToComments(threadId, replyId) {
+      if (unsubCommentsMap.has(replyId)) {
+        unsubCommentsMap.get(replyId)();
+      }
+      const q = query(
+        collection(db, 'threads', threadId, 'replies', replyId, 'comments'),
+        orderBy('createdAt', 'asc')
+      );
+      const unsub = onSnapshot(q, (snap) => {
+        const container = document.getElementById(`comments-for-${replyId}`);
+        if (!container) return;
+        const comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        container.innerHTML = comments.map((c) => renderCommentHtml(replyId, c)).join('');
+      });
+      unsubCommentsMap.set(replyId, unsub);
+    }
+
+    // =========================================================================
+    // Create, Edit & Delete Actions
+    // =========================================================================
+    function openNewThreadModal() {
+      if (!requireAuthOrPrompt('create a thread')) return;
+      editingThreadId = null;
+      pendingThreadFile = null;
+      el.threadModalTitle.textContent = 'Create New Thread';
+      el.submitThreadBtn.textContent = 'Publish Thread';
+      el.threadTitleInput.value = '';
+      el.threadBodyInput.value = '';
+      el.threadCategorySelect.value = selectedCategory !== 'All' ? selectedCategory : CATEGORIES[0];
+      el.threadImageSection.classList.remove('hidden');
+      clearThreadImageSelection();
+      el.threadModal.classList.remove('hidden');
+      restoreThreadDraft();
+      updateTitleCounter();
+      setTimeout(() => el.threadTitleInput.focus(), 60);
+    }
+
+    function openEditThreadModal(thread) {
+      editingThreadId = thread.id;
+      pendingThreadFile = null;
+      el.threadModalTitle.textContent = 'Edit Thread';
+      el.submitThreadBtn.textContent = 'Save Changes';
+      el.threadTitleInput.value = thread.title || '';
+      el.threadBodyInput.value = thread.body || '';
+      el.threadCategorySelect.value = thread.category || CATEGORIES[0];
+      el.threadImageSection.classList.add('hidden');
+      clearThreadImageSelection();
+      el.threadModal.classList.remove('hidden');
+      updateTitleCounter();
+      setTimeout(() => el.threadTitleInput.focus(), 60);
+    }
+
+    function clearThreadImageSelection() {
+      pendingThreadFile = null;
+      el.threadImageInput.value = '';
+      el.threadImagePreviewWrap.classList.add('hidden');
+      el.threadImageClearBtn.classList.add('hidden');
+    }
+
+    function clearReplyImageSelection() {
+      pendingReplyFile = null;
+      el.replyImageInput.value = '';
+      el.replyImageInfo.textContent = '';
+      el.replyImageClearBtn.classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------------------
+    // Draft autosave (thread composer + reply composer)
+    // ---------------------------------------------------------------------
+    function updateTitleCounter() {
+      const n = document.getElementById('titleCounter');
+      if (n) n.textContent = `${el.threadTitleInput.value.length}/140`;
+    }
+
+    function saveThreadDraft() {
+      if (editingThreadId) return; // don't save drafts while editing
+      try {
+        localStorage.setItem('la_draft_thread', JSON.stringify({
+          title: el.threadTitleInput.value,
+          body: el.threadBodyInput.value,
+          category: el.threadCategorySelect.value
+        }));
+      } catch (_) {}
+    }
+
+    const scheduleThreadDraftSave = debounce(saveThreadDraft, 400);
+
+    function restoreThreadDraft() {
+      try {
+        const raw = localStorage.getItem('la_draft_thread');
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && (d.title || d.body)) {
+          el.threadTitleInput.value = d.title || '';
+          el.threadBodyInput.value = d.body || '';
+          if (d.category) el.threadCategorySelect.value = d.category;
+          updateTitleCounter();
+          showToast('Draft restored.', 'info');
+        }
+      } catch (_) {}
+    }
+
+    function clearThreadDraft() {
+      try { localStorage.removeItem('la_draft_thread'); } catch (_) {}
+    }
+
+    function replyDraftKey() {
+      return activeThreadId ? `la_draft_reply_${activeThreadId}` : null;
+    }
+
+    function saveReplyDraft() {
+      const k = replyDraftKey();
+      if (!k) return;
+      try { localStorage.setItem(k, el.replyBodyInput.value); } catch (_) {}
+    }
+
+    const scheduleReplyDraftSave = debounce(saveReplyDraft, 400);
+
+    function restoreReplyDraft() {
+      const k = replyDraftKey();
+      if (!k) return;
+      try {
+        const v = localStorage.getItem(k);
+        if (v) el.replyBodyInput.value = v;
+      } catch (_) {}
+    }
+
+    function clearReplyDraft() {
+      const k = replyDraftKey();
+      if (!k) return;
+      try { localStorage.removeItem(k); } catch (_) {}
+    }
+
+    async function handleThreadSubmit(e) {
+      e.preventDefault();
+      if (!requireAuthOrPrompt('publish a thread')) return;
+
+      const title = el.threadTitleInput.value.trim();
+      const body = el.threadBodyInput.value.trim();
+      const category = el.threadCategorySelect.value;
+      if (!title || !body) {
+        showToast('Please enter both a title and body.', 'error');
+        return;
+      }
+
+      el.submitThreadBtn.disabled = true;
+      try {
+        if (editingThreadId) {
+          await updateDoc(doc(db, 'threads', editingThreadId), {
+            title,
+            body,
+            category,
+            editedAt: serverTimestamp()
+          });
+          showToast('Thread updated!', 'success');
+          clearThreadDraft();
+        } else {
+          let imageUrl = '';
+          let imagePath = '';
+          if (pendingThreadFile) {
+            const uploaded = await uploadCompressedImage(
+              pendingThreadFile,
+              el.threadProgressWrap,
+              el.threadProgressBar,
+              el.threadProgressPct,
+              el.threadProgressLabel
+            );
+            imageUrl = uploaded.imageUrl;
+            imagePath = uploaded.imagePath;
+          }
+
+          const docRef = await addDoc(collection(db, 'threads'), {
+            title,
+            body,
+            category,
+            authorId: currentUser.uid,
+            authorName: currentUser.displayName || 'Linux User',
+            authorPhoto: currentUser.photoURL || '',
+            imageUrl,
+            imagePath,
+            replyCount: 0,
+            createdAt: serverTimestamp()
+          });
+          showToast('Thread published!', 'success');
+          clearThreadDraft();
+          el.threadModal.classList.add('hidden');
+          openThreadDetail(docRef.id);
+          return;
+        }
+        el.threadModal.classList.add('hidden');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Failed to save thread.', 'error');
+      } finally {
+        el.submitThreadBtn.disabled = false;
+      }
+    }
+
+    async function handleReplySubmit(e) {
+      e.preventDefault();
+      if (!activeThreadId) return;
+      if (!requireAuthOrPrompt('post a reply')) return;
+
+      const body = el.replyBodyInput.value.trim();
+      if (!body && !pendingReplyFile) {
+        showToast('Write a reply or attach an image first.', 'error');
+        return;
+      }
+
+      el.replySubmitBtn.disabled = true;
+      try {
+        let imageUrl = '';
+        let imagePath = '';
+        if (pendingReplyFile) {
+          const uploaded = await uploadCompressedImage(
+            pendingReplyFile,
+            el.replyProgressWrap,
+            el.replyProgressBar,
+            el.replyProgressPct,
+            el.replyProgressLabel
+          );
+          imageUrl = uploaded.imageUrl;
+          imagePath = uploaded.imagePath;
+        }
+
+        await addDoc(collection(db, 'threads', activeThreadId, 'replies'), {
+          body,
+          authorId: currentUser.uid,
+          authorName: currentUser.displayName || 'Linux User',
+          authorPhoto: currentUser.photoURL || '',
+          imageUrl,
+          imagePath,
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, 'threads', activeThreadId), {
+          replyCount: increment(1),
+          lastReplyAt: serverTimestamp()
+        }).catch(() => {});
+
+        el.replyBodyInput.value = '';
+        clearReplyDraft();
+        clearReplyImageSelection();
+        showToast('Reply posted!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Failed to post reply.', 'error');
+      } finally {
+        el.replySubmitBtn.disabled = false;
+      }
+    }
+
+    async function deleteThreadCascade(thread) {
+      // Clean up Storage image if present
+      await deleteImageByPath(thread.imagePath);
+      // Clean up replies, their images, and nested comments
+      const repliesSnap = await getDocs(collection(db, 'threads', thread.id, 'replies'));
+      for (const replyDoc of repliesSnap.docs) {
+        const replyData = replyDoc.data();
+        await deleteImageByPath(replyData.imagePath);
+        const commentsSnap = await getDocs(collection(db, 'threads', thread.id, 'replies', replyDoc.id, 'comments'));
+        for (const commentDoc of commentsSnap.docs) {
+          await deleteDoc(commentDoc.ref).catch(() => {});
+        }
+        await deleteDoc(replyDoc.ref).catch(() => {});
+      }
+      await deleteDoc(doc(db, 'threads', thread.id));
+    }
+
+    function askConfirmDelete(message, onConfirm) {
+      el.confirmDeleteMsg.textContent = message;
+      pendingDeleteAction = onConfirm;
+      el.confirmDeleteModal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // Event Listeners
+    // =========================================================================
+    el.brandHomeBtn.addEventListener('click', closeThreadDetail);
+    el.backToFeedBtn.addEventListener('click', closeThreadDetail);
+
+    el.signInBtn.addEventListener('click', () => openAuthModal('login'));
+    el.modalSignInBtn.addEventListener('click', handleGoogleSignIn);
+    el.signOutBtn.addEventListener('click', handleSignOut);
+
+    el.newThreadHeaderBtn.addEventListener('click', openNewThreadModal);
+    el.feedNewThreadBtn.addEventListener('click', openNewThreadModal);
+
+    el.openSetupBtn.addEventListener('click', () => el.setupModal.classList.remove('hidden'));
+    el.bannerSetupBtn.addEventListener('click', () => el.setupModal.classList.remove('hidden'));
+    el.closeSetupModalBtn.addEventListener('click', () => el.setupModal.classList.add('hidden'));
+
+    el.closeAuthPromptBtn.addEventListener('click', () => el.authPromptModal.classList.add('hidden'));
+    el.closeThreadModalBtn.addEventListener('click', () => el.threadModal.classList.add('hidden'));
+    el.cancelThreadModalBtn.addEventListener('click', () => el.threadModal.classList.add('hidden'));
+
+    el.closeLightboxBtn.addEventListener('click', () => el.lightboxModal.classList.add('hidden'));
+    el.lightboxModal.addEventListener('click', (e) => {
+      if (e.target === el.lightboxModal) el.lightboxModal.classList.add('hidden');
+    });
+
+    el.cancelDeleteBtn.addEventListener('click', () => {
+      pendingDeleteAction = null;
+      el.confirmDeleteModal.classList.add('hidden');
+    });
+    el.confirmDeleteBtn.addEventListener('click', async () => {
+      if (!pendingDeleteAction) return;
+      el.confirmDeleteBtn.disabled = true;
+      try {
+        await pendingDeleteAction();
+      } finally {
+        el.confirmDeleteBtn.disabled = false;
+        pendingDeleteAction = null;
+        el.confirmDeleteModal.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        el.lightboxModal.classList.add('hidden');
+        el.setupModal.classList.add('hidden');
+        el.authPromptModal.classList.add('hidden');
+        el.confirmDeleteModal.classList.add('hidden');
+        el.threadModal.classList.add('hidden');
+      }
+    });
+
+    // Click on the dimmed backdrop closes modals (mousedown avoids drag-select accidents)
+    for (const modalEl of [el.threadModal, el.authPromptModal, el.lightboxModal, el.confirmDeleteModal]) {
+      modalEl.addEventListener('mousedown', (e) => {
+        if (e.target === modalEl) modalEl.classList.add('hidden');
+      });
+    }
+
+    // Browser back/forward buttons drive thread open/close
+    window.addEventListener('popstate', () => {
+      if (!suppressHashRoute) routeFromHash();
+    });
+
+    // Search inputs sync (debounced rendering)
+    function onSearchChange(val) {
+      searchQuery = val;
+      el.searchInput.value = val;
+      el.searchInputMobile.value = val;
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderFeed, 120);
+    }
+    el.searchInput.addEventListener('input', (e) => onSearchChange(e.target.value));
+    el.searchInputMobile.addEventListener('input', (e) => onSearchChange(e.target.value));
+
+    document.getElementById('clearFiltersBtn')?.addEventListener('click', () => {
+      selectedCategory = 'All';
+      searchQuery = '';
+      el.searchInput.value = '';
+      el.searchInputMobile.value = '';
+      renderSidebarCategories();
+      renderFeed();
+    });
+
+    // Sort buttons
+    function updateSortButtons() {
+      const activeCls = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#21262d] text-[#e6edf3] border border-[#30363d] transition';
+      const idleCls = 'px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-800/70 text-slate-400 border border-slate-700/60 hover:text-slate-200 transition';
+      const map = { newest: el.sortNewestBtn, replies: el.sortRepliesBtn, top: el.sortTopBtn };
+      for (const [mode, btn] of Object.entries(map)) {
+        if (btn) btn.className = sortMode === mode ? activeCls : idleCls;
+      }
+    }
+    el.sortNewestBtn.addEventListener('click', () => {
+      sortMode = 'newest';
+      updateSortButtons();
+      renderFeed();
+    });
+    el.sortRepliesBtn.addEventListener('click', () => {
+      sortMode = 'replies';
+      updateSortButtons();
+      renderFeed();
+    });
+    el.sortTopBtn?.addEventListener('click', () => {
+      sortMode = 'top';
+      updateSortButtons();
+      renderFeed();
+    });
+
+    // Category filter clicks (delegation)
+    el.categoryPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.category-pill-btn');
+      if (!btn) return;
+      selectedCategory = btn.dataset.category;
+      renderSidebarCategories();
+      renderFeed();
+      if (activeThreadId) closeThreadDetail();
+    });
+
+    // Thread card click & Lightbox trigger (delegation)
+    el.threadList.addEventListener('click', (e) => {
+      const upBtn = e.target.closest('.quick-upvote-btn');
+      if (upBtn) {
+        e.stopPropagation();
+        const t = threads.find((x) => x.id === upBtn.dataset.quickUpvoteId);
+        if (t) toggleUpvote(['threads', t.id], t);
+        return;
+      }
+      const img = e.target.closest('.lightbox-trigger');
+      if (img) {
+        e.stopPropagation();
+        el.lightboxImg.src = img.src;
+        el.lightboxModal.classList.remove('hidden');
+        return;
+      }
+      const card = e.target.closest('.thread-card');
+      if (card) {
+        openThreadDetail(card.dataset.threadId);
+      }
+    });
+
+    // Detail view delegation (Edit, Delete Thread, Copy Code, Lightbox)
+    el.detailView.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('.copy-code-btn');
+      if (copyBtn) {
+        const codeEl = copyBtn.closest('.code-block-wrap')?.querySelector('code');
+        if (codeEl) {
+          copyText(codeEl.textContent).then((ok) => {
+            if (ok) {
+              copyBtn.textContent = 'Copied!';
+              setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+            }
+          });
+        }
+        return;
+      }
+
+      const img = e.target.closest('.lightbox-trigger');
+      if (img) {
+        el.lightboxImg.src = img.src;
+        el.lightboxModal.classList.remove('hidden');
+        return;
+      }
+
+      if (e.target.closest('#threadUpvoteBtn')) {
+        const t = threads.find((item) => item.id === activeThreadId);
+        if (t) toggleUpvote(['threads', t.id], t);
+        return;
+      }
+
+      const replyUpBtn = e.target.closest('.reply-upvote-btn');
+      if (replyUpBtn && activeThreadId) {
+        const r = activeReplies.find((x) => x.id === replyUpBtn.dataset.replyUpvoteId);
+        if (r) toggleUpvote(['threads', activeThreadId, 'replies', r.id], r);
+        return;
+      }
+
+      if (e.target.closest('#copyThreadLinkBtn')) {
+        const url = `${location.origin}${location.pathname}#/t/${activeThreadId}`;
+        copyText(url).then((ok) => {
+          if (ok) showToast('Thread link copied!', 'success');
+        });
+        return;
+      }
+
+      if (e.target.closest('#editActiveThreadBtn')) {
+        const t = threads.find((item) => item.id === activeThreadId);
+        if (t) openEditThreadModal(t);
+        return;
+      }
+
+      if (e.target.closest('#deleteActiveThreadBtn')) {
+        const t = threads.find((item) => item.id === activeThreadId);
+        if (!t) return;
+        askConfirmDelete('Delete this thread and all of its replies and comments?', async () => {
+          try {
+            await deleteThreadCascade(t);
+            showToast('Thread deleted.', 'info');
+            closeThreadDetail();
+          } catch (err) {
+            showToast(err.message || 'Failed to delete thread.', 'error');
+          }
+        });
+        return;
+      }
+
+      const delReplyBtn = e.target.closest('.delete-reply-btn');
+      if (delReplyBtn && activeThreadId) {
+        const replyId = delReplyBtn.dataset.deleteReplyId;
+        askConfirmDelete('Delete this reply and its comments?', async () => {
+          try {
+            const replySnap = await getDoc(doc(db, 'threads', activeThreadId, 'replies', replyId));
+            await deleteImageByPath(replySnap.data()?.imagePath);
+            const commentsSnap = await getDocs(collection(db, 'threads', activeThreadId, 'replies', replyId, 'comments'));
+            for (const cDoc of commentsSnap.docs) {
+              await deleteDoc(cDoc.ref).catch(() => {});
+            }
+            await deleteDoc(doc(db, 'threads', activeThreadId, 'replies', replyId));
+            await updateDoc(doc(db, 'threads', activeThreadId), {
+              replyCount: increment(-1)
+            }).catch(() => {});
+            showToast('Reply deleted.', 'info');
+          } catch (err) {
+            showToast(err.message || 'Failed to delete reply.', 'error');
+          }
+        });
+        return;
+      }
+
+      const delCommentBtn = e.target.closest('.delete-comment-btn');
+      if (delCommentBtn && activeThreadId) {
+        const commentId = delCommentBtn.dataset.deleteCommentId;
+        const replyId = delCommentBtn.dataset.parentReplyId;
+        askConfirmDelete('Delete this comment?', async () => {
+          try {
+            await deleteDoc(doc(db, 'threads', activeThreadId, 'replies', replyId, 'comments', commentId));
+            showToast('Comment deleted.', 'info');
+          } catch (err) {
+            showToast(err.message || 'Failed to delete comment.', 'error');
+          }
+        });
+      }
+    });
+
+    // Nested Comment Submit (delegation)
+    el.repliesList.addEventListener('submit', async (e) => {
+      const form = e.target.closest('.comment-form');
+      if (!form || !activeThreadId) return;
+      e.preventDefault();
+      if (!requireAuthOrPrompt('post a comment')) return;
+
+      const replyId = form.dataset.commentReplyId;
+      const input = form.querySelector('.comment-input');
+      const body = input.value.trim();
+      if (!body) return;
+
+      input.disabled = true;
+      try {
+        await addDoc(collection(db, 'threads', activeThreadId, 'replies', replyId, 'comments'), {
+          body,
+          authorId: currentUser.uid,
+          authorName: currentUser.displayName || 'Linux User',
+          authorPhoto: currentUser.photoURL || '',
+          createdAt: serverTimestamp()
+        });
+        input.value = '';
+        showToast('Comment added.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to add comment.', 'error');
+      } finally {
+        input.disabled = false;
+      }
+    });
+
+    // Thread & Reply Image Pickers (with client-side compression)
+    el.threadImageInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        pendingThreadFile = compressed;
+        el.threadImageName.textContent = compressed.fileName;
+        el.threadImageSize.textContent = `${formatBytes(compressed.originalSize)} → ${formatBytes(compressed.compressedSize)}`;
+        el.threadImagePreview.src = URL.createObjectURL(compressed.blob);
+        el.threadImagePreviewWrap.classList.remove('hidden');
+        el.threadImageClearBtn.classList.remove('hidden');
+      } catch (err) {
+        clearThreadImageSelection();
+        showToast(err.message, 'error');
+      }
+    });
+    el.threadImageClearBtn.addEventListener('click', clearThreadImageSelection);
+
+    el.replyImageInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!requireAuthOrPrompt('upload an image')) {
+        clearReplyImageSelection();
+        return;
+      }
+      try {
+        const compressed = await compressImageFile(file);
+        pendingReplyFile = compressed;
+        el.replyImageInfo.textContent = `${compressed.fileName} (${formatBytes(compressed.compressedSize)})`;
+        el.replyImageClearBtn.classList.remove('hidden');
+      } catch (err) {
+        clearReplyImageSelection();
+        showToast(err.message, 'error');
+      }
+    });
+    el.replyImageClearBtn.addEventListener('click', clearReplyImageSelection);
+
+    el.threadForm.addEventListener('submit', handleThreadSubmit);
+    el.replyForm.addEventListener('submit', handleReplySubmit);
+
+    // Composer drafts + title counter
+    el.threadTitleInput.addEventListener('input', () => {
+      updateTitleCounter();
+      scheduleThreadDraftSave();
+    });
+    el.threadBodyInput.addEventListener('input', scheduleThreadDraftSave);
+    el.threadCategorySelect.addEventListener('change', scheduleThreadDraftSave);
+    el.replyBodyInput.addEventListener('input', scheduleReplyDraftSave);
+
+    // Password show/hide toggles
+    document.querySelectorAll('.pw-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.pwToggle);
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+        btn.classList.toggle('text-sky-400', input.type === 'text');
+      });
+    });
+
+    // Setup modal copy buttons
+    el.copyFirestoreRulesBtn.addEventListener('click', async () => {
+      if (await copyText(el.firestoreRulesPre.textContent)) {
+        showToast('Firestore rules copied!', 'success');
+      }
+    });
+    el.copyStorageRulesBtn?.addEventListener('click', async () => {
+      if (await copyText(el.storageRulesPre?.textContent || '')) {
+        showToast('Storage rules copied!', 'success');
+      }
+    });
+
+    // Image server URL setting (SQLite server.py)
+    const imageApiUrlInput = document.getElementById('imageApiUrlInput');
+    const imageApiUrlStatus = document.getElementById('imageApiUrlStatus');
+    function refreshImageApiUrlUI() {
+      const current = getImageApiUrl();
+      imageApiUrlInput.value = current;
+      const isDefault = current === DEFAULT_IMAGE_API_URL;
+      imageApiUrlStatus.textContent = current
+        ? (isDefault ? `Auto (default): ${current}` : `Custom: ${current}`)
+        : 'Not set — uploads will fail until a URL is provided.';
+    }
+    refreshImageApiUrlUI();
+    document.getElementById('saveImageApiUrlBtn')?.addEventListener('click', () => {
+      const val = imageApiUrlInput.value.trim().replace(/\/+$/, '');
+      try {
+        if (val) localStorage.setItem('la_image_api_url', val);
+        else localStorage.removeItem('la_image_api_url');
+      } catch (_) {}
+      refreshImageApiUrlUI();
+      showToast(val ? 'Image server URL saved.' : 'Image server URL cleared (using default).', 'success');
+    });
+
+
+    // =========================================================================
+    // User Preferences & Customizability Engine
+    // =========================================================================
+    const DEFAULT_PREFS = {
+      theme: 'github',
+      accent: '#58a6ff',
+      density: 'comfortable',
+      fontScale: '14px',
+      codeSize: '12px',
+      reduceMotion: false,
+      defaultSort: 'newest',
+      timestampMode: 'relative',
+      showExcerpts: true,
+      showThumbs: true,
+      showAvatars: true
+    };
+
+    const THEMES = {
+      github:  { canvas: '#0d1117', surface: '#161b22', hover: '#1c2128', border: '#30363d', subtle: '#21262d', text: '#e6edf3', muted: '#8b949e' },
+      oled:    { canvas: '#000000', surface: '#0a0a0a', hover: '#141414', border: '#262626', subtle: '#171717', text: '#f5f5f5', muted: '#a3a3a3' },
+      nord:    { canvas: '#242933', surface: '#2e3440', hover: '#3b4252', border: '#434c5e', subtle: '#3b4252', text: '#eceff4', muted: '#d8dee9' },
+      gruvbox: { canvas: '#1d2021', surface: '#282828', hover: '#32302f', border: '#3c3836', subtle: '#3c3836', text: '#ebdbb2', muted: '#a89984' },
+      dracula: { canvas: '#1e1f29', surface: '#282a36', hover: '#343746', border: '#44475a', subtle: '#343746', text: '#f8f8f2', muted: '#bd93f9' },
+      light:   { canvas: '#f6f8fa', surface: '#ffffff', hover: '#f3f4f6', border: '#d0d7de', subtle: '#e5e7eb', text: '#1f2328', muted: '#656d76' }
+    };
+
+    let userPrefs = { ...DEFAULT_PREFS };
+    try {
+      const saved = JSON.parse(localStorage.getItem('linux_arena_prefs') || '{}');
+      userPrefs = { ...DEFAULT_PREFS, ...saved };
+    } catch (_) {}
+
+    function saveAndApplyPrefs() {
+      try {
+        localStorage.setItem('linux_arena_prefs', JSON.stringify(userPrefs));
+      } catch (_) {}
+      applyPrefsToDOM();
+    }
+
+    function applyPrefsToDOM() {
+      const t = THEMES[userPrefs.theme] || THEMES.github;
+      const root = document.documentElement.style;
+      root.setProperty('--bg-canvas', t.canvas);
+      root.setProperty('--bg-surface', t.surface);
+      root.setProperty('--bg-hover', t.hover);
+      root.setProperty('--border-color', t.border);
+      root.setProperty('--border-subtle', t.subtle);
+      root.setProperty('--text-primary', t.text);
+      root.setProperty('--text-secondary', t.muted);
+      root.setProperty('--accent-color', userPrefs.accent);
+      root.setProperty('--font-scale', userPrefs.fontScale);
+      root.setProperty('--code-size', userPrefs.codeSize);
+      const pyMap = { compact: '0.5rem', comfortable: '0.875rem', spacious: '1.25rem' };
+      root.setProperty('--row-py', pyMap[userPrefs.density] || '0.875rem');
+
+      document.body.classList.toggle('reduce-motion', Boolean(userPrefs.reduceMotion));
+      document.body.classList.toggle('hide-excerpts', !userPrefs.showExcerpts);
+      document.body.classList.toggle('hide-thumbs', !userPrefs.showThumbs);
+      document.body.classList.toggle('hide-avatars', !userPrefs.showAvatars);
+
+      if (sortMode !== userPrefs.defaultSort && threads.length === 0) {
+        sortMode = userPrefs.defaultSort;
+      }
+
+      // Sync inputs
+      const setVal = (id, val) => { const n = document.getElementById(id); if (n) n.value = val; };
+      const setChk = (id, val) => { const n = document.getElementById(id); if (n) n.checked = Boolean(val); };
+      setVal('prefTheme', userPrefs.theme);
+      setVal('prefAccent', userPrefs.accent);
+      setVal('prefDensity', userPrefs.density);
+      setVal('prefFontScale', userPrefs.fontScale);
+      setVal('prefCodeSize', userPrefs.codeSize);
+      setChk('prefReduceMotion', userPrefs.reduceMotion);
+      setVal('prefDefaultSort', userPrefs.defaultSort);
+      setVal('prefTimestampMode', userPrefs.timestampMode);
+      setChk('prefShowExcerpts', userPrefs.showExcerpts);
+      setChk('prefShowThumbs', userPrefs.showThumbs);
+      setChk('prefShowAvatars', userPrefs.showAvatars);
+    }
+
+    // Settings Tabs
+    document.querySelectorAll('.settings-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.settingsTab;
+        document.querySelectorAll('.settings-tab-btn').forEach((b) => {
+          b.className = 'settings-tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8b949e] hover:text-[#e6edf3]';
+        });
+        btn.className = 'settings-tab-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[#21262d] text-[#e6edf3] border border-[#30363d]';
+        document.querySelectorAll('.settings-panel').forEach((p) => p.classList.add('hidden'));
+        const panel = document.getElementById(`settingsTab-${target}`);
+        if (panel) panel.classList.remove('hidden');
+
+        // Refresh profile panel state
+        if (target === 'profile') {
+          const signedOutBox = document.getElementById('settingsProfileSignedOut');
+          const profForm = document.getElementById('settingsProfileForm');
+          if (currentUser) {
+            signedOutBox.classList.add('hidden');
+            profForm.classList.remove('hidden');
+            document.getElementById('settingsUserEmail').textContent = currentUser.email || currentUser.phoneNumber || currentUser.uid;
+            document.getElementById('settingsUsernameInput').value = currentUser.displayName || '';
+          } else {
+            signedOutBox.classList.remove('hidden');
+            profForm.classList.add('hidden');
+          }
+        }
+      });
+    });
+
+    // Bind preference controls
+    const bindPrefSelect = (id, key, rerender = false) => {
+      const node = document.getElementById(id);
+      if (!node) return;
+      node.addEventListener('change', (e) => {
+        userPrefs[key] = e.target.value;
+        if (key === 'defaultSort') {
+          sortMode = e.target.value;
+          updateSortButtons();
+        }
+        saveAndApplyPrefs();
+        if (rerender) renderFeed();
+      });
+    };
+    const bindPrefCheck = (id, key) => {
+      const node = document.getElementById(id);
+      if (!node) return;
+      node.addEventListener('change', (e) => {
+        userPrefs[key] = e.target.checked;
+        saveAndApplyPrefs();
+      });
+    };
+
+    bindPrefSelect('prefTheme', 'theme');
+    bindPrefSelect('prefAccent', 'accent');
+    bindPrefSelect('prefDensity', 'density');
+    bindPrefSelect('prefFontScale', 'fontScale');
+    bindPrefSelect('prefCodeSize', 'codeSize');
+    bindPrefCheck('prefReduceMotion', 'reduceMotion');
+    bindPrefSelect('prefDefaultSort', 'defaultSort', true);
+    bindPrefSelect('prefTimestampMode', 'timestampMode', true);
+    bindPrefCheck('prefShowExcerpts', 'showExcerpts');
+    bindPrefCheck('prefShowThumbs', 'showThumbs');
+    bindPrefCheck('prefShowAvatars', 'showAvatars');
+
+    document.getElementById('doneSettingsBtn')?.addEventListener('click', () => el.setupModal.classList.add('hidden'));
+    document.getElementById('resetPrefsBtn')?.addEventListener('click', () => {
+      userPrefs = { ...DEFAULT_PREFS };
+      sortMode = DEFAULT_PREFS.defaultSort;
+      saveAndApplyPrefs();
+      renderFeed();
+      showToast('Preferences reset to defaults.', 'info');
+    });
+
+    document.getElementById('settingsSignInBtn')?.addEventListener('click', () => {
+      el.setupModal.classList.add('hidden');
+      openAuthModal('login');
+    });
+
+    let settingsPendingPfp = null;
+    document.getElementById('settingsPfpInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        settingsPendingPfp = await compressImageFile(file);
+        const st = document.getElementById('settingsPfpStatus');
+        st.textContent = `Ready: ${settingsPendingPfp.fileName} (${formatBytes(settingsPendingPfp.compressedSize)})`;
+        st.classList.remove('hidden');
+      } catch (err) {
+        settingsPendingPfp = null;
+        showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('settingsProfileForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!auth?.currentUser) return;
+      const btn = document.getElementById('settingsSaveProfileBtn');
+      const newName = document.getElementById('settingsUsernameInput').value.trim();
+      if (!newName) return;
+      btn.disabled = true;
+      try {
+        let photoURL = auth.currentUser.photoURL || null;
+        if (settingsPendingPfp) {
+          const dW = document.createElement('div'), dB = document.createElement('div'), dP = document.createElement('span'), dL = document.createElement('span');
+          const up = await uploadCompressedImage(settingsPendingPfp, dW, dB, dP, dL);
+          photoURL = up.imageUrl;
+          settingsPendingPfp = null;
+          document.getElementById('settingsPfpStatus').classList.add('hidden');
+        }
+        await updateProfile(auth.currentUser, { displayName: newName, photoURL });
+        currentUser = auth.currentUser;
+        updateAuthUI();
+        showToast('Profile updated!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to update profile.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    applyPrefsToDOM();
+    updateSortButtons();
+
+    // Security-rules viewer in the settings modal
+    el.firestoreRulesPre.textContent = FIRESTORE_RULES_TEXT;
+
+    // Keep relative timestamps fresh
+    setInterval(() => {
+      document.querySelectorAll('.rel-ts[data-ms]').forEach((n) => {
+        n.textContent = formatRelativeTime(Number(n.dataset.ms));
+      });
+    }, 30000);
+
+    // Keyboard shortcuts: "/" focuses search, "n" opens the composer
+    document.addEventListener('keydown', (e) => {
+      const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(e.target && e.target.isContentEditable);
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const anyModalOpen = [el.threadModal, el.authPromptModal, el.setupModal, el.confirmDeleteModal, el.lightboxModal]
+        .some((m) => !m.classList.contains('hidden'));
+      if (anyModalOpen) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        const target = el.searchInput.offsetParent ? el.searchInput : el.searchInputMobile;
+        target.focus();
+        target.select();
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        openNewThreadModal();
+      }
+    });
+
+    // Offline shell via service worker (production HTTPS only)
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== '127.0.0.1' && !location.hostname.endsWith('.localhost')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // Boot
+    initApp();
+  </script>
+</body>
+</html>

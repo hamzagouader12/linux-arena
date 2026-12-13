@@ -1,93 +1,136 @@
-# linux arena
+# Linux Arena — Firebase Community Forum
 
+A self-contained single-file Linux community forum powered by Firebase Modular SDK v13 (Authentication, Cloud Firestore, and Firebase Storage).
 
+## Features
 
-## Getting started
+- 🔐 **Auth** — Google sign-in, email/password registration with 2-step profile setup, **phone sign-in (SMS verification code)**, password visibility toggles, friendly error messages, popup-blocked redirect fallback
+- 🧵 **Threads / Replies / Nested Comments** — real-time via Firestore `onSnapshot`, offline persistence with multi-tab support
+- ▲ **Upvotes** on threads and replies (persisted, one per user)
+- 👁 **View counts** (once per browser session per thread)
+- 🔗 **Shareable links** — hash routing (`#/t/<id>`), Copy-link button, browser back/forward support
+- 🖼 **Image uploads** — client-side compression (≤ 2 MB) → **local SQLite image server** (`server.py` → `images.db`) with progress, token-verified writes, and automatic cleanup on delete
+- 🎨 **Theming** — 6 themes (GitHub, OLED, Nord, Gruvbox, Dracula, Light), accent colors, density, font scale, reduce-motion
+- ✍️ **Markdown-lite** — fenced code blocks with **syntax highlighting** + copy button, inline code, `**bold**`, auto-linked URLs
+- 💾 **Draft autosave** for thread & reply composers, title character counter
+- 🔎 **Debounced search**, category filters, Newest / Most Replies / Top sorting, live-refreshing relative timestamps
+- ⚡ **PWA** — web manifest, SVG icon, service worker (offline shell + font caching), SEO/OG meta tags
+- ⌨️ **Keyboard shortcuts** — `/` to search, `n` for new thread, `Esc` closes modals
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 1. Firebase Config
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Only the **6 Firebase Web App config values** from **Firebase Console → Project Settings → Your apps → Web app `</>`** are needed. They are already filled in inside `FIREBASE_CONFIG` at the top of `<script type="module">` in `index.html`.
 
-## Add your files
+*(Firebase Web `apiKey` is safe in client code — access is enforced by Auth + security rules.)*
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 2. Enable Firebase Services
 
+1. **Authentication** — *Build → Authentication → Sign-in method*: enable **Google**, **Email/Password**, and **Phone**. Add your hosting domain under *Settings → Authorized domains*.
+2. **Cloud Firestore** — create the database and publish `firestore.rules`.
+
+The same Firestore rules are viewable/copyable in-app: **Settings → Firebase & Storage**.
+
+### Phone sign-in: `localhost` is rejected by Firebase
+
+Firebase no longer accepts the `localhost` origin for phone authentication. If phone
+sign-in fails with **`auth/invalid-app-credential`** (or the app says the provider is
+"off" even though Phone is enabled in the console), it is almost always an
+**origin/authorized-domain problem**, not a provider problem:
+
+1. Open the site via **`http://127.0.0.1:8888`** — never `http://localhost:8888`.
+2. In **Firebase Console → Authentication → Settings → Authorized domains**, add
+   **`127.0.0.1`** (no port). The console may warn *"not a valid host name"* — click
+   **Add** anyway.
+3. For the deployed site, add its exact domain (e.g. `yousrasamet05.gitlab.io`) the same way.
+4. Real SMS numbers require the Firebase **Blaze (pay-as-you-go) plan**; test phone
+   numbers configured under *Sign-in method → Phone* work without billing.
+
+The app detects this situation and shows a one-click **"Switch to http://127.0.0.1 now"**
+button inside the Phone tab.
+
+## Image Storage (server.py)
+
+Images are **not** stored in Firebase — they live in a SQLite database (`images.db`) served by `server.py`:
+
+```bash
+python3 server.py        # listens on http://127.0.0.1:8888 (open this — not localhost)
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/yousrasamet05/linux-arena.git
-git branch -M main
-git push -uf origin main
+
+- Uploads verify the poster's Firebase ID token, accept PNG/JPEG/WebP/GIF ≤ 2 MB, and store blobs in `images.db`
+- Images are served publicly at `/api/images/<id>` with immutable caching; only the owner's token can delete
+- **Local dev:** the app auto-targets `http://localhost:8888`
+- **Live site:** the deployed app can't reach your localhost, so expose the server over HTTPS at a **permanent address** (see below) and paste the URL into **Settings → Firebase & Storage → Image Server URL** (saved in the browser — no redeploy needed)
+
+The HTTPS requirement matters: a `https://` page cannot call an `http://` endpoint (mixed content).
+
+### Keeping one permanent address
+
+Quick tunnels (`cloudflared tunnel --url …`) print a **new random URL every run**. For a URL that never changes, pick one of these:
+
+**Option A — Cloudflare named tunnel (free, recommended)**
+
+Requires a domain in your Cloudflare account (any cheap domain works):
+
+```bash
+cloudflared tunnel login                      # opens browser, pick your domain
+cloudflared tunnel create linux-arena         # permanent tunnel UUID + credentials
+cloudflared tunnel route dns linux-arena images.yourdomain.com
+
+# run and auto-restart on reboot (Linux):
+sudo cloudflared service install
+sudo tee /etc/cloudflared/config.yml <<'EOF'
+tunnel: <TUNNEL-UUID-from-create>
+credentials-file: /home/hamza/.cloudflared/<TUNNEL-UUID>.json
+ingress:
+  - hostname: images.yourdomain.com
+    service: http://localhost:8888
+  - service: http_status:404
+EOF
+sudo systemctl enable --now cloudflared
 ```
 
-## Integrate with your tools
+Your image server is now always at `https://images.yourdomain.com` — paste it into Settings once and forget it.
 
-* [Set up project integrations](https://gitlab.com/yousrasamet05/linux-arena/-/settings/integrations)
+**Option B — ngrok static domain (free tier)**
 
-## Collaborate with your team
+```bash
+ngrok config add-authtoken <YOUR_TOKEN>       # from dashboard.ngrok.com
+ngrok http --domain=your-name.ngrok-free.app 8888   # same URL every time
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Paste `https://your-name.ngrok-free.app` into Settings. (`ngrok-skip-browser-warning` headers are already sent by the app; note the free ngrok interstitial can still block plain `<img>` loads, so Option A is more reliable for image display.)
 
-## Test and Deploy
+**Either way, `python3 server.py` must keep running** for uploads and image serving — consider a systemd unit:
 
-Use the built-in continuous integration in GitLab.
+```bash
+sudo tee /etc/systemd/system/linux-arena-images.service <<'EOF'
+[Unit]
+Description=Linux Arena SQLite image server
+After=network.target
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+[Service]
+WorkingDirectory=/run/media/hamza/f546baa8-b310-443a-942f-a5176433c20d/linux-arena
+ExecStart=/usr/bin/python3 server.py
+Restart=always
 
-***
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl enable --now linux-arena-images
+```
 
-# Editing this README
+## 3. Publish to Firebase Hosting
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```bash
+npm install -g firebase-tools
+firebase login
+firebase deploy          # hosting + firestore rules + storage rules
+```
 
-## Suggestions for a good README
+`firebase.json` deploys `index.html`, `sw.js`, `manifest.webmanifest`, and `icon.svg` (with `cleanUrls` and cache headers).
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Notes
 
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- `firebase.json` deploys hosting + Firestore rules only (no Firebase Storage on this project)
+- `storage.rules` is kept for reference if you ever migrate to Firebase Storage
+- `server.py` + `images.db` are excluded from hosting deploys and must run on your own machine
