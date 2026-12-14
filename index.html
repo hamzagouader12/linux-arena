@@ -153,6 +153,31 @@
     @keyframes la-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     .forum-row, #detailThreadCard { animation: la-in .28s ease both; }
 
+    /* ===== Theme-aware colors + Settings restyle ===== */
+    .bg-\[\#0d1117\], .bg-slate-900\/80, .bg-slate-900\/85, .bg-slate-900\/90 { background-color: var(--bg-canvas) !important; }
+    .bg-\[\#161b22\] { background-color: var(--bg-surface) !important; }
+    .bg-\[\#21262d\], .bg-\[\#1c2128\], .bg-slate-800, .bg-slate-800\/80, .bg-slate-800\/70 { background-color: var(--bg-hover) !important; }
+    .border-\[\#30363d\], .border-slate-700, .border-slate-700\/70, .border-slate-700\/80, .border-slate-800 { border-color: var(--border-color) !important; }
+    .border-\[\#21262d\] { border-color: var(--border-subtle) !important; }
+    .text-\[\#e6edf3\], .text-slate-100, .text-slate-200, .text-slate-300, .text-white { color: var(--text-primary) !important; }
+    .text-\[\#8b949e\], .text-slate-400, .text-slate-500 { color: var(--text-secondary) !important; }
+    .bg-\[\#238636\] { color: #0b0f14 !important; }
+
+    #setupModal { background: color-mix(in srgb, var(--bg-canvas) 65%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    #setupModal > div { max-width: 52rem !important; border-radius: calc(var(--radius) + 6px) !important; border-top: 3px solid var(--accent-color) !important; box-shadow: 0 30px 80px -20px rgba(0,0,0,.65) !important; }
+    #setupModal h2 { background: linear-gradient(90deg, var(--text-primary), var(--accent-color)); -webkit-background-clip: text; background-clip: text; color: transparent !important; font-size: 1.25rem; letter-spacing: -0.02em; }
+    #setupModal label.block { text-transform: uppercase; letter-spacing: .07em; font-size: 10.5px !important; font-weight: 600; }
+    .settings-tab-btn { padding: .45rem .9rem !important; border-radius: 999px !important; border: 1px solid transparent; transition: all .15s ease; }
+    .settings-tab-btn:hover { background-color: var(--bg-hover) !important; }
+    .settings-tab-btn.font-semibold { background: var(--accent-soft) !important; color: var(--accent-color) !important; border-color: var(--accent-color) !important; }
+    #setupModal select { appearance: none; -webkit-appearance: none; padding-right: 2rem !important; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; }
+    #setupModal .settings-panel > .flex.items-center.justify-between, #setupModal .settings-panel .flex.items-center.justify-between.p-3 { transition: border-color .15s ease; }
+    #setupModal .settings-panel .flex.items-center.justify-between.p-3:hover { border-color: var(--accent-color) !important; }
+    #setupModal input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 2.4rem !important; height: 1.3rem !important; border-radius: 999px; background: var(--border-color); position: relative; cursor: pointer; transition: background .2s ease; flex-shrink: 0; }
+    #setupModal input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: calc(1.3rem - 6px); height: calc(1.3rem - 6px); border-radius: 50%; background: #fff; transition: transform .2s ease; }
+    #setupModal input[type=checkbox]:checked { background: var(--accent-color); }
+    #setupModal input[type=checkbox]:checked::after { transform: translateX(1.1rem); }
+
     body.reduce-motion * {
       transition: none !important;
       animation: none !important;
