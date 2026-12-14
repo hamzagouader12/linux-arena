@@ -974,7 +974,7 @@ service cloud.firestore {
     // Firebase Modular SDK v11+ references (loaded via ES module imports from gstatic when configured)
     let initializeApp;
     let getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile;
-    let getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager;
+    let where, setDoc, getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager;
 
     async function loadFirebaseSdk() {
       const [appMod, authMod, fsMod] = await Promise.all([
@@ -984,10 +984,10 @@ service cloud.firestore {
       ]);
       ({ initializeApp } = appMod);
       ({ getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } = authMod);
-      ({ getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } = fsMod);
+      ({ where, setDoc, getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, query, orderBy, onSnapshot, serverTimestamp, increment, arrayUnion, arrayRemove, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } = fsMod);
     }
 
-    const FIRESTORE_RULES_TEXT = `rules_version = '2';
+    let FIRESTORE_RULES_TEXT = `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /threads/{threadId} {
@@ -3181,6 +3181,37 @@ service cloud.firestore {
     updateSortButtons();
 
     // Security-rules viewer in the settings modal
+    FIRESTORE_RULES_TEXT = FIRESTORE_RULES_TEXT.replace('    match /threads/{threadId} {', `    match /users/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /friendships/{pairId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.members;
+      allow create: if request.auth != null
+                    && request.auth.uid in request.resource.data.members
+                    && request.resource.data.members.size() == 2
+                    && request.resource.data.requesterId == request.auth.uid
+                    && request.resource.data.status == 'pending';
+      allow update: if request.auth != null
+                    && request.auth.uid in resource.data.members
+                    && resource.data.requesterId != request.auth.uid
+                    && request.resource.data.status == 'accepted'
+                    && request.resource.data.members == resource.data.members;
+      allow delete: if request.auth != null && request.auth.uid in resource.data.members;
+    }
+
+    match /chats/{pairId}/messages/{msgId} {
+      allow read: if request.auth != null
+                  && request.auth.uid in get(/databases/$(database)/documents/friendships/$(pairId)).data.members;
+      allow create: if request.auth != null
+                    && request.resource.data.authorId == request.auth.uid
+                    && request.auth.uid in get(/databases/$(database)/documents/friendships/$(pairId)).data.members
+                    && get(/databases/$(database)/documents/friendships/$(pairId)).data.status == 'accepted';
+      allow delete: if request.auth != null && resource.data.authorId == request.auth.uid;
+    }
+
+    match /threads/{threadId} {`);
     el.firestoreRulesPre.textContent = FIRESTORE_RULES_TEXT;
 
     // Keep relative timestamps fresh
@@ -3213,6 +3244,148 @@ service cloud.firestore {
     if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== '127.0.0.1' && !location.hostname.endsWith('.localhost')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
+
+    // ===== Friends & DMs (added by Claude) =====
+    const social = { list: [], unsubF: null, unsubM: null, openId: null, tab: 'friends', key: '', uid: null, results: [], q: '' };
+    const $s = (id) => document.getElementById(id);
+    const pairId = (a, b) => [a, b].sort().join('_');
+    const meUid = () => auth?.currentUser?.uid || null;
+    const avatar = (n, p, s = 'w-8 h-8') => p
+      ? `<img src="${escapeHtml(p)}" alt="" class="${s} rounded-full object-cover shrink-0">`
+      : `<span class="${s} rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold" style="background:var(--accent-soft);color:var(--accent-color)">${escapeHtml((n || '?').slice(0, 2).toUpperCase())}</span>`;
+    const other = (f) => { const u = f.members.find((x) => x !== meUid()); return { uid: u, name: f.names?.[u] || 'User', photo: f.photos?.[u] || '' }; };
+    const btnCls = 'px-2.5 py-1 rounded-md text-[11px] font-semibold border border-[#30363d] bg-[#21262d] text-[#e6edf3] hover:border-[var(--accent-color)] transition';
+
+    function buildSocialUi() {
+      if ($s('socialModal')) return;
+      const m = document.createElement('div');
+      m.id = 'socialModal';
+      m.className = 'hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6';
+      m.style.cssText = 'background:color-mix(in srgb,var(--bg-canvas) 65%,transparent);backdrop-filter:blur(10px)';
+      m.innerHTML = `<div class="glass w-full max-w-4xl h-[85vh] rounded-lg border border-[#30363d] flex flex-col overflow-hidden" style="border-top:3px solid var(--accent-color)">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[#21262d]"><h2 class="font-bold text-[#e6edf3]">Friends &amp; Messages</h2><button id="socialClose" class="text-[#8b949e] hover:text-[#e6edf3] px-2">✕</button></div>
+        <div class="flex flex-1 min-h-0">
+          <aside id="socialSide" class="flex md:flex w-full md:w-72 md:border-r border-[#21262d] flex-col min-h-0">
+            <div class="flex gap-1 p-2 border-b border-[#21262d]">
+              <button data-st="friends" class="settings-tab-btn flex-1 text-xs font-medium">Friends</button>
+              <button data-st="requests" class="settings-tab-btn flex-1 text-xs font-medium">Requests <span id="socialBadge" class="hidden ml-1 px-1.5 rounded-full text-[10px]" style="background:var(--accent-color);color:#0b0f14"></span></button>
+              <button data-st="find" class="settings-tab-btn flex-1 text-xs font-medium">Find</button>
+            </div>
+            <div id="socialList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+          </aside>
+          <section id="socialChat" class="hidden md:flex flex-1 flex-col min-w-0 min-h-0">
+            <div class="flex items-center gap-2 px-4 py-2.5 border-b border-[#21262d]"><button id="socialBack" class="md:hidden text-[#8b949e] pr-1">←</button><span id="socialChatHead" class="flex items-center gap-2 font-semibold text-sm text-[#e6edf3]"></span></div>
+            <div id="socialMsgs" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+            <form id="socialForm" class="hidden p-3 border-t border-[#21262d] gap-2"><input id="socialInput" maxlength="2000" autocomplete="off" placeholder="Write a message..." class="flex-1 rounded-md bg-[#0d1117] border border-[#30363d] px-3 py-2 text-sm text-[#e6edf3]"><button class="bg-[#238636] px-4 rounded-md text-sm font-semibold">Send</button></form>
+          </section>
+        </div></div>`;
+      document.body.appendChild(m);
+      m.addEventListener('click', (e) => { if (e.target === m) closeSocial(); });
+      $s('socialClose').onclick = closeSocial;
+      $s('socialBack').onclick = () => closeChat();
+      m.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => { social.tab = b.dataset.st; renderSocial(); }));
+      $s('socialList').addEventListener('click', onSocialClick);
+      $s('socialList').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        social.q = e.target.q.value.trim().toLowerCase();
+        if (!social.q) return;
+        try {
+          const snap = await getDocs(query(collection(db, 'users'), where('displayNameLower', '>=', social.q), where('displayNameLower', '<=', social.q + '\uf8ff')));
+          social.results = snap.docs.map((d) => d.data()).filter((u) => u.uid !== meUid()).slice(0, 20);
+        } catch (err) { showToast('Search failed. Have the new Firestore rules been deployed?', 'error'); }
+        renderSocial();
+      });
+      $s('socialForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = $s('socialInput'); const body = inp.value.trim();
+        if (!body || !social.openId) return;
+        inp.value = '';
+        try { await addDoc(collection(db, 'chats', social.openId, 'messages'), { authorId: meUid(), body, createdAtMs: Date.now() }); }
+        catch (err) { inp.value = body; showToast('Message failed to send.', 'error'); }
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.classList.contains('hidden')) closeSocial(); });
+    }
+
+    function openSocial() { buildSocialUi(); $s('socialModal').classList.remove('hidden'); renderSocial(); }
+    function closeSocial() { $s('socialModal')?.classList.add('hidden'); }
+
+    function renderSocial() {
+      if (!$s('socialModal')) return;
+      const me = meUid();
+      const incoming = social.list.filter((f) => f.status === 'pending' && f.requesterId !== me);
+      const badge = $s('socialBadge'); badge.textContent = incoming.length; badge.classList.toggle('hidden', !incoming.length);
+      document.querySelectorAll('#socialModal [data-st]').forEach((b) => b.classList.toggle('font-semibold', b.dataset.st === social.tab));
+      const box = $s('socialList'); const row = (inner) => `<div class="flex items-center gap-2 p-2 rounded-md hover:bg-[#21262d]">${inner}</div>`;
+      if (social.tab === 'friends') {
+        const fr = social.list.filter((f) => f.status === 'accepted');
+        box.innerHTML = fr.length ? fr.map((f) => { const o = other(f); return `<button data-act="open" data-uid="${escapeHtml(o.uid)}" class="w-full text-left flex items-center gap-2 p-2 rounded-md hover:bg-[#21262d] ${social.openId === f.id ? 'bg-[#21262d]' : ''}">${avatar(o.name, o.photo)}<span class="flex-1 truncate text-sm text-[#e6edf3]">${escapeHtml(o.name)}</span><span class="text-[#8b949e] text-xs">💬</span></button>`; }).join('') : '<p class="p-3 text-xs text-[#8b949e]">No friends yet. Use Find to add someone.</p>';
+      } else if (social.tab === 'requests') {
+        const out = social.list.filter((f) => f.status === 'pending' && f.requesterId === me);
+        box.innerHTML = (incoming.length || out.length) ? incoming.map((f) => { const o = other(f); return row(`${avatar(o.name, o.photo)}<span class="flex-1 truncate text-sm text-[#e6edf3]">${escapeHtml(o.name)}</span><button data-act="accept" data-id="${escapeHtml(f.id)}" class="${btnCls}">Accept</button><button data-act="remove" data-id="${escapeHtml(f.id)}" class="${btnCls}">✕</button>`); }).join('') + out.map((f) => { const o = other(f); return row(`${avatar(o.name, o.photo)}<span class="flex-1 truncate text-sm text-[#8b949e]">${escapeHtml(o.name)} · sent</span><button data-act="remove" data-id="${escapeHtml(f.id)}" class="${btnCls}">Cancel</button>`); }).join('') : '<p class="p-3 text-xs text-[#8b949e]">No pending requests.</p>';
+      } else {
+        box.innerHTML = `<form class="flex gap-1 p-1"><input name="q" value="${escapeHtml(social.q)}" placeholder="Search username..." class="flex-1 min-w-0 rounded-md bg-[#0d1117] border border-[#30363d] px-2.5 py-1.5 text-xs text-[#e6edf3]"><button class="${btnCls}">Search</button></form>` + social.results.map((u) => { const ex = social.list.find((f) => f.id === pairId(me, u.uid)); return row(`${avatar(u.displayName, u.photoURL)}<span class="flex-1 truncate text-sm text-[#e6edf3]">${escapeHtml(u.displayName)}</span>` + (ex ? `<span class="text-[11px] text-[#8b949e]">${ex.status === 'accepted' ? 'Friends' : 'Pending'}</span>` : `<button data-act="add" data-uid="${escapeHtml(u.uid)}" class="${btnCls}">Add</button>`)); }).join('');
+      }
+    }
+
+    async function onSocialClick(e) {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const me = auth.currentUser; const act = b.dataset.act;
+      try {
+        if (act === 'open') return openChat(b.dataset.uid);
+        if (act === 'accept') { await updateDoc(doc(db, 'friendships', b.dataset.id), { status: 'accepted' }); showToast('Friend added!', 'success'); }
+        if (act === 'remove') { await deleteDoc(doc(db, 'friendships', b.dataset.id)); if (social.openId === b.dataset.id) closeChat(); }
+        if (act === 'add') {
+          const u = social.results.find((r) => r.uid === b.dataset.uid); const id = pairId(me.uid, u.uid);
+          await setDoc(doc(db, 'friendships', id), { members: [me.uid, u.uid], requesterId: me.uid, status: 'pending', names: { [me.uid]: me.displayName || 'User', [u.uid]: u.displayName || 'User' }, photos: { [me.uid]: me.photoURL || '', [u.uid]: u.photoURL || '' }, createdAtMs: Date.now() });
+          showToast('Friend request sent.', 'success');
+        }
+      } catch (err) { showToast('Action failed. Make sure the new Firestore rules are deployed.', 'error'); }
+    }
+
+    function setMobileChat(open) { $s('socialChat').classList.toggle('hidden', !open); $s('socialSide').classList.toggle('hidden', open); }
+    function closeChat() {
+      social.unsubM?.(); social.unsubM = null; social.openId = null;
+      if ($s('socialChat')) { setMobileChat(false); $s('socialForm').classList.add('hidden'); $s('socialForm').classList.remove('flex'); $s('socialChatHead').textContent = ''; $s('socialMsgs').innerHTML = '<p class="text-xs text-[#8b949e]">Select a friend to start chatting.</p>'; }
+    }
+    function openChat(uid) {
+      const f = social.list.find((x) => x.status === 'accepted' && x.members.includes(uid)); if (!f) return;
+      social.unsubM?.(); social.openId = f.id;
+      const o = other(f);
+      $s('socialChatHead').innerHTML = `${avatar(o.name, o.photo)}<span>${escapeHtml(o.name)}</span>`;
+      $s('socialForm').classList.remove('hidden'); $s('socialForm').classList.add('flex');
+      setMobileChat(true); renderSocial();
+      social.unsubM = onSnapshot(query(collection(db, 'chats', f.id, 'messages'), orderBy('createdAtMs')), (snap) => {
+        const me = meUid(); const box = $s('socialMsgs');
+        box.innerHTML = snap.docs.map((d) => { const m = d.data(); const mine = m.authorId === me; return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[80%] px-3 py-1.5 rounded-2xl text-sm whitespace-pre-wrap break-words" style="${mine ? 'background:var(--accent-color);color:#0b0f14' : 'background:var(--bg-hover);color:var(--text-primary)'}">${escapeHtml(m.body)}</div></div>`; }).join('') || '<p class="text-xs text-[#8b949e]">Say hi 👋</p>';
+        box.scrollTop = box.scrollHeight;
+      }, () => showToast('Could not load messages.', 'error'));
+    }
+
+    function socialOnAuth() {
+      const u = isConfigured && db ? auth?.currentUser : null;
+      let btn = $s('socialBtn');
+      if (!u) { social.unsubF?.(); social.unsubF = null; social.uid = null; social.key = ''; social.list = []; closeChat(); closeSocial(); btn?.classList.add('hidden'); return; }
+      if (!btn && el.userProfileWrap) {
+        btn = document.createElement('button'); btn.id = 'socialBtn'; btn.type = 'button';
+        btn.className = 'relative ' + btnCls + ' mr-2'; btn.innerHTML = '💬 Friends <span id="socialDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full" style="background:var(--accent-color)"></span>';
+        btn.onclick = openSocial; el.userProfileWrap.prepend(btn);
+      }
+      btn?.classList.remove('hidden');
+      const key = `${u.uid}|${u.displayName || ''}|${u.photoURL || ''}`;
+      if (key !== social.key) {
+        social.key = key;
+        setDoc(doc(db, 'users', u.uid), { uid: u.uid, displayName: u.displayName || 'User', displayNameLower: (u.displayName || 'User').toLowerCase(), photoURL: u.photoURL || '' }, { merge: true }).catch(() => {});
+      }
+      if (social.uid === u.uid) return;
+      social.uid = u.uid; social.unsubF?.();
+      social.unsubF = onSnapshot(query(collection(db, 'friendships'), where('members', 'array-contains', u.uid)), (snap) => {
+        social.list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        $s('socialDot')?.classList.toggle('hidden', !social.list.some((f) => f.status === 'pending' && f.requesterId !== u.uid));
+        renderSocial();
+      }, () => {});
+    }
+    try { const baseUpdateAuthUI = updateAuthUI; updateAuthUI = function () { baseUpdateAuthUI(); socialOnAuth(); }; } catch (e) { /* fall back to polling */ }
+    setInterval(socialOnAuth, 2000);
 
     // Boot
     initApp();
